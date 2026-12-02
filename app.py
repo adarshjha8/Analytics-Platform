@@ -49,6 +49,32 @@ header[data-testid="stHeader"] {
     background: #0b1020;
 }
 
+/* Replace the collapsed sidebar chevrons with an Oreo label.
+   The native button remains clickable to open/close the sidebar. */
+[data-testid="collapsedControl"] button,
+[data-testid="stSidebarCollapsedControl"] button {
+    width: 82px !important;
+    min-width: 82px !important;
+    height: 38px !important;
+    border-radius: 0 0 14px 0 !important;
+    background: linear-gradient(135deg, #4f46e5, #2563eb) !important;
+    border: 1px solid #6475ff !important;
+    box-shadow: 0 3px 12px rgba(0,0,0,.25) !important;
+    position: relative !important;
+}
+[data-testid="collapsedControl"] button svg,
+[data-testid="stSidebarCollapsedControl"] button svg {
+    display: none !important;
+}
+[data-testid="collapsedControl"] button::after,
+[data-testid="stSidebarCollapsedControl"] button::after {
+    content: "Oreo" !important;
+    color: #ffffff !important;
+    font-size: 15px !important;
+    font-weight: 800 !important;
+    letter-spacing: .3px !important;
+}
+
 .block-container {
     padding-top: 2rem;
     padding-bottom: 1rem;
@@ -225,7 +251,7 @@ control_left, control_mid = st.columns([7, 1.25], vertical_alignment="center")
 with control_left:
     st.caption("Installation intelligence • MI + NMI performance")
 with control_mid:
-    with st.popover("☰ Filters", use_container_width=True):
+    with st.popover("⚙ Dashboard Filters", use_container_width=True):
         st.markdown("### Dashboard Filters")
         utility = create_filter("Utility", "utility_filter", options["utility"])
         installation_type = create_filter("Installation Type", "type_filter", options["installation_type"])
