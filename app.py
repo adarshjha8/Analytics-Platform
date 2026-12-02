@@ -51,8 +51,10 @@ header[data-testid="stHeader"] {
 
 /* Replace the collapsed sidebar chevrons with an Oreo label.
    The native button remains clickable to open/close the sidebar. */
+/* Sidebar toggle: show the word Oreo instead of Streamlit's chevrons. */
 [data-testid="collapsedControl"] button,
-[data-testid="stSidebarCollapsedControl"] button {
+[data-testid="stSidebarCollapsedControl"] button,
+[data-testid="stSidebarCollapsedControl"] {
     width: 82px !important;
     min-width: 82px !important;
     height: 38px !important;
@@ -173,6 +175,30 @@ div[data-testid="stVerticalBlockBorderWrapper"] { padding: 7px !important; }
 .stPlotlyChart { margin-bottom: -12px; }
 section[data-testid="stMain"] > div { max-width: 100% !important; }
 
+
+/* Make the dashboard filter popover easy to find. */
+[data-testid="stPopover"] > button,
+[data-testid="stPopover"] button[kind="secondary"] {
+    background: linear-gradient(135deg, #4f46e5, #2563eb) !important;
+    color: #ffffff !important;
+    border: 1px solid #6475ff !important;
+    border-radius: 10px !important;
+    font-weight: 700 !important;
+    min-height: 40px !important;
+}
+/* Additional selector fallback for Streamlit's collapsed sidebar button. */
+[data-testid="stHeader"] [data-testid="stSidebarCollapsedControl"] button svg,
+[data-testid="stHeader"] [data-testid="collapsedControl"] button svg {
+    display: none !important;
+}
+[data-testid="stHeader"] [data-testid="stSidebarCollapsedControl"] button::after,
+[data-testid="stHeader"] [data-testid="collapsedControl"] button::after {
+    content: "Oreo" !important;
+    color: white !important;
+    font-weight: 800 !important;
+    font-size: 15px !important;
+}
+
 </style>
 """)
 
@@ -251,7 +277,7 @@ control_left, control_mid = st.columns([7, 1.25], vertical_alignment="center")
 with control_left:
     st.caption("Installation intelligence • MI + NMI performance")
 with control_mid:
-    with st.popover("⚙ Dashboard Filters", use_container_width=True):
+    with st.popover("⚙ Filters", use_container_width=True):
         st.markdown("### Dashboard Filters")
         utility = create_filter("Utility", "utility_filter", options["utility"])
         installation_type = create_filter("Installation Type", "type_filter", options["installation_type"])
