@@ -138,53 +138,6 @@ button[data-testid="collapsedControl"]::after,
     white-space: nowrap !important;
 }
 
-/* Show an expand chevron at the RIGHT END of the Oreo bar only on hover.
-   Clicking the native Oreo bar opens the sidebar as usual. */
-[data-testid="stSidebarCollapsedControl"],
-[data-testid="collapsedControl"],
-button[data-testid="stSidebarCollapsedControl"],
-button[data-testid="collapsedControl"],
-[data-testid="stHeader"] button[aria-label*="sidebar" i],
-[data-testid="stHeader"] button[title*="sidebar" i] {
-    position: relative !important;
-    cursor: pointer !important;
-}
-[data-testid="stSidebarCollapsedControl"]::before,
-[data-testid="collapsedControl"]::before,
-button[data-testid="stSidebarCollapsedControl"]::before,
-button[data-testid="collapsedControl"]::before,
-[data-testid="stHeader"] button[aria-label*="sidebar" i]::before,
-[data-testid="stHeader"] button[title*="sidebar" i]::before {
-    content: "›" !important;
-    position: absolute !important;
-    right: 9px !important;
-    top: 50% !important;
-    transform: translateY(-50%) translateX(-3px) !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    width: 15px !important;
-    height: 22px !important;
-    border-radius: 6px !important;
-    color: #9a3412 !important;
-    background: rgba(255, 255, 255, 0.42) !important;
-    font-size: 23px !important;
-    line-height: 1 !important;
-    font-weight: 900 !important;
-    opacity: 0 !important;
-    transition: opacity 150ms ease, transform 150ms ease !important;
-    pointer-events: none !important;
-}
-[data-testid="stSidebarCollapsedControl"]:hover::before,
-[data-testid="collapsedControl"]:hover::before,
-button[data-testid="stSidebarCollapsedControl"]:hover::before,
-button[data-testid="collapsedControl"]:hover::before,
-[data-testid="stHeader"] button[aria-label*="sidebar" i]:hover::before,
-[data-testid="stHeader"] button[title*="sidebar" i]:hover::before {
-    opacity: 1 !important;
-    transform: translateY(-50%) translateX(0) !important;
-}
-
 
 .block-container {
     padding-top: 2rem;
@@ -536,6 +489,50 @@ div[data-testid="stPopoverBody"] .st-key-filter_vendor_type_card label,
 div[data-testid="stPopoverBody"] .st-key-filter_vendor_manager_card label {
     color: #ffffff !important;
     font-weight: 650 !important;
+}
+
+
+/* OREO SIDEBAR: make Streamlit's NATIVE resize handle easy to discover.
+   Hover the right edge of the OPEN sidebar, then drag left/right to resize.
+   Double-click the handle to restore Streamlit's default width. */
+section[data-testid="stSidebar"] [data-testid="stSidebarResizeHandle"] {
+    width: 9px !important;
+    right: -6px !important;
+    cursor: col-resize !important;
+    z-index: 1001 !important;
+    background: transparent !important;
+    transition: background 160ms ease, box-shadow 160ms ease !important;
+}
+section[data-testid="stSidebar"] [data-testid="stSidebarResizeHandle"]::after {
+    content: "⋮";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 7px;
+    height: 48px;
+    border-radius: 8px;
+    color: transparent;
+    background: transparent;
+    font-size: 17px;
+    font-weight: 900;
+    line-height: 1;
+    pointer-events: none;
+    transition: color 160ms ease, background 160ms ease, box-shadow 160ms ease;
+}
+section[data-testid="stSidebar"] [data-testid="stSidebarResizeHandle"]:hover,
+section[data-testid="stSidebar"] [data-testid="stSidebarResizeHandle"]:active {
+    background: rgba(249, 115, 22, 0.18) !important;
+    box-shadow: 0 0 12px rgba(249, 115, 22, 0.22) !important;
+}
+section[data-testid="stSidebar"] [data-testid="stSidebarResizeHandle"]:hover::after,
+section[data-testid="stSidebar"] [data-testid="stSidebarResizeHandle"]:active::after {
+    color: #ffedd5;
+    background: rgba(249, 115, 22, 0.86);
+    box-shadow: 0 0 12px rgba(249, 115, 22, 0.35);
 }
 
 </style>
