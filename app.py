@@ -339,6 +339,92 @@ section[data-testid="stSidebar"]:hover {
     border-right-color: rgba(251, 146, 60, 0.72) !important;
 }
 
+
+/* FILTER POPOVER: glass panel with layered shadow */
+div[data-testid="stPopoverBody"],
+div[data-testid="stPopover"] [data-testid="stPopoverBody"] {
+    background: rgba(20, 28, 48, 0.88) !important;
+    border: 1px solid rgba(203, 213, 225, 0.22) !important;
+    border-radius: 18px !important;
+    box-shadow:
+        0 18px 42px rgba(0, 0, 0, 0.42),
+        0 4px 12px rgba(0, 0, 0, 0.25),
+        inset 0 1px 0 rgba(255, 255, 255, 0.10) !important;
+    backdrop-filter: blur(18px) saturate(145%) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(145%) !important;
+    padding: 14px !important;
+}
+
+/* Each filter dropdown gets a distinct translucent accent colour.
+   The controls remain native Streamlit selectboxes. */
+div[data-testid="stPopoverBody"] [data-testid="stSelectbox"] {
+    padding: 9px 10px 7px !important;
+    margin: 7px 0 !important;
+    border-radius: 13px !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    box-shadow:
+        0 6px 15px rgba(0, 0, 0, 0.20),
+        inset 0 1px 0 rgba(255, 255, 255, 0.10) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+}
+div[data-testid="stPopoverBody"] [data-testid="stSelectbox"]:nth-of-type(1) {
+    background: linear-gradient(120deg, rgba(59,130,246,.25), rgba(30,64,175,.17)) !important;
+    border-left: 3px solid #60a5fa !important;
+}
+div[data-testid="stPopoverBody"] [data-testid="stSelectbox"]:nth-of-type(2) {
+    background: linear-gradient(120deg, rgba(20,184,166,.24), rgba(13,148,136,.15)) !important;
+    border-left: 3px solid #2dd4bf !important;
+}
+div[data-testid="stPopoverBody"] [data-testid="stSelectbox"]:nth-of-type(3) {
+    background: linear-gradient(120deg, rgba(167,139,250,.25), rgba(109,40,217,.15)) !important;
+    border-left: 3px solid #a78bfa !important;
+}
+div[data-testid="stPopoverBody"] [data-testid="stSelectbox"]:nth-of-type(4) {
+    background: linear-gradient(120deg, rgba(251,146,60,.24), rgba(194,65,12,.15)) !important;
+    border-left: 3px solid #fb923c !important;
+}
+div[data-testid="stPopoverBody"] [data-testid="stSelectbox"]:nth-of-type(5) {
+    background: linear-gradient(120deg, rgba(236,72,153,.23), rgba(190,24,93,.15)) !important;
+    border-left: 3px solid #f472b6 !important;
+}
+
+/* Dropdown fields and date controls: translucent dark glass */
+div[data-testid="stPopoverBody"] [data-baseweb="select"] > div,
+div[data-testid="stPopoverBody"] [data-testid="stDateInput"] input {
+    background: rgba(255, 255, 255, 0.09) !important;
+    color: #f8fafc !important;
+    border: 1px solid rgba(203, 213, 225, 0.25) !important;
+    border-radius: 9px !important;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.16) !important;
+}
+div[data-testid="stPopoverBody"] label,
+div[data-testid="stPopoverBody"] p,
+div[data-testid="stPopoverBody"] [data-testid="stMarkdownContainer"] {
+    color: #e2e8f0 !important;
+}
+div[data-testid="stPopoverBody"] [data-testid="stDateInput"] {
+    background: linear-gradient(120deg, rgba(250,204,21,.12), rgba(234,179,8,.07)) !important;
+    border: 1px solid rgba(250,204,21,.20) !important;
+    border-radius: 12px !important;
+    padding: 7px !important;
+    box-shadow: 0 5px 13px rgba(0,0,0,.18) !important;
+}
+
+/* Reset button inside the glass panel */
+div[data-testid="stPopoverBody"] .stButton button {
+    background: linear-gradient(135deg, #e2e8f0, #94a3b8) !important;
+    color: #172033 !important;
+    border: 1px solid rgba(255,255,255,.45) !important;
+    border-radius: 10px !important;
+    box-shadow: 0 5px 13px rgba(0,0,0,.22) !important;
+    font-weight: 700 !important;
+}
+div[data-testid="stPopoverBody"] .stButton button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 17px rgba(0,0,0,.28) !important;
+}
+
 </style>
 """)
 
