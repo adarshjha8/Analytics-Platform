@@ -49,15 +49,16 @@ header[data-testid="stHeader"] {
     background: #0b1020;
 }
 
-/* LEFT SIDE: collapsed sidebar toggle branded as Oreo.
-   Native Streamlit button behavior is retained. */
+/* LEFT EDGE: relabel Streamlit's native collapsed sidebar button as Oreo.
+   The native button is retained and remains clickable. */
+button[data-testid="stSidebarCollapsedControl"],
 button[data-testid="collapsedControl"],
 button[aria-label="Open sidebar"],
 [data-testid="stSidebarCollapsedControl"] button,
-[data-testid="collapsedControl"] {
+[data-testid="collapsedControl"] button {
     width: 88px !important;
     min-width: 88px !important;
-    height: 40px !important;
+    height: 42px !important;
     padding: 0 !important;
     border-radius: 0 0 14px 0 !important;
     background: linear-gradient(135deg, #4f46e5, #2563eb) !important;
@@ -65,18 +66,20 @@ button[aria-label="Open sidebar"],
     box-shadow: 0 3px 12px rgba(0,0,0,.25) !important;
     position: relative !important;
 }
+button[data-testid="stSidebarCollapsedControl"] svg,
 button[data-testid="collapsedControl"] svg,
 button[aria-label="Open sidebar"] svg,
 [data-testid="stSidebarCollapsedControl"] button svg,
-[data-testid="collapsedControl"] svg {
+[data-testid="collapsedControl"] button svg {
     display: none !important;
 }
+button[data-testid="stSidebarCollapsedControl"]::after,
 button[data-testid="collapsedControl"]::after,
 button[aria-label="Open sidebar"]::after,
 [data-testid="stSidebarCollapsedControl"] button::after,
-[data-testid="collapsedControl"]::after {
+[data-testid="collapsedControl"] button::after {
     content: "Oreo" !important;
-    color: #ffffff !important;
+    color: #fff !important;
     font-size: 15px !important;
     font-weight: 800 !important;
     letter-spacing: .3px !important;
@@ -207,22 +210,19 @@ section[data-testid="stMain"] > div { max-width: 100% !important; }
 
 
 
-/* RIGHT SIDE: collapsed Filters control, aligned to the dashboard's right edge. */
+
+
+/* Filters button placed above the Divisions KPI. */
 div[data-testid="stPopover"] > button {
     width: 100% !important;
-    min-width: 112px !important;
     min-height: 40px !important;
     background: linear-gradient(135deg, #4f46e5, #2563eb) !important;
-    color: #ffffff !important;
+    color: #fff !important;
     border: 1px solid #6475ff !important;
     border-radius: 10px !important;
     font-weight: 750 !important;
     visibility: visible !important;
     opacity: 1 !important;
-}
-div[data-testid="stPopover"] {
-    display: flex !important;
-    justify-content: flex-end !important;
 }
 
 </style>
@@ -285,7 +285,7 @@ if "to_date_filter" not in st.session_state:
 
 
 # ==========================================================
-# 7. TOP CONTROLS + FILTER POPOVER (VISIBLE ON MAIN DASHBOARD)
+# 7. FILTER CONTROL HELPERS
 # ==========================================================
 
 source = None
@@ -299,38 +299,15 @@ def create_filter(label, key, values):
     selected = st.selectbox(label, options=["All"] + clean_values, key=key)
     return None if selected == "All" else selected
 
-control_left, control_mid = st.columns([8.5, 1.5], vertical_alignment="center")
-with control_left:
-    st.caption("Installation intelligence • MI + NMI performance")
-with control_mid:
-    with st.popover("⚙ Filters", use_container_width=True):
-        st.markdown("### Dashboard Filters")
-        utility = create_filter("Utility", "utility_filter", options["utility"])
-        installation_type = create_filter("Installation Type", "type_filter", options["installation_type"])
-        division = create_filter("Division", "division_filter", options["division_name"])
-        vendor_type = create_filter("Vendor Type", "vendor_type_filter", options["vendor_type"])
-        vendor_manager = create_filter("Vendor Manager", "vendor_manager_filter", options["vendor_manager"])
-        st.markdown("**Installation Date**")
-        start_date = st.date_input(
-            "From", value=st.session_state["from_date_filter"],
-            min_value=min_date, max_value=max_date, key="from_date_filter"
-        )
-        end_date = st.date_input(
-            "To", value=st.session_state["to_date_filter"],
-            min_value=min_date, max_value=max_date, key="to_date_filter"
-        )
-        if start_date > end_date:
-            st.warning("From date is later than To date; dates will be reversed.")
-            start_date, end_date = end_date, start_date
-        st.button("↻ Reset All Filters", on_click=reset_all_filters, use_container_width=True)
-# Ensure filter values exist even if the popover has not been opened yet.
-utility = locals().get("utility", None if st.session_state["utility_filter"] == "All" else st.session_state["utility_filter"])
-installation_type = locals().get("installation_type", None if st.session_state["type_filter"] == "All" else st.session_state["type_filter"])
-division = locals().get("division", None if st.session_state["division_filter"] == "All" else st.session_state["division_filter"])
-vendor_type = locals().get("vendor_type", None if st.session_state["vendor_type_filter"] == "All" else st.session_state["vendor_type_filter"])
-vendor_manager = locals().get("vendor_manager", None if st.session_state["vendor_manager_filter"] == "All" else st.session_state["vendor_manager_filter"])
-start_date = locals().get("start_date", st.session_state["from_date_filter"])
-end_date = locals().get("end_date", st.session_state["to_date_filter"])
+
+# Read saved filter values even while the popup is closed.
+utility = None if st.session_state["utility_filter"] == "All" else st.session_state["utility_filter"]
+installation_type = None if st.session_state["type_filter"] == "All" else st.session_state["type_filter"]
+division = None if st.session_state["division_filter"] == "All" else st.session_state["division_filter"]
+vendor_type = None if st.session_state["vendor_type_filter"] == "All" else st.session_state["vendor_type_filter"]
+vendor_manager = None if st.session_state["vendor_manager_filter"] == "All" else st.session_state["vendor_manager_filter"]
+start_date = st.session_state["from_date_filter"]
+end_date = st.session_state["to_date_filter"]
 
 if start_date > end_date:
     start_date, end_date = end_date, start_date
@@ -379,6 +356,53 @@ st.markdown(
 )
 
 total_divisions = division_data["division_name"].nunique() if not division_data.empty else 0
+
+# Dashboard filters sit directly above the Divisions KPI (far-right column).
+_filter_spacer1, _filter_spacer2, _filter_spacer3, _filter_col = st.columns(4)
+with _filter_col:
+    with st.popover("⚙ Dashboard Filters", use_container_width=True):
+        st.markdown("### Dashboard Filters")
+        utility = create_filter("Utility", "utility_filter", options["utility"])
+        installation_type = create_filter("Installation Type", "type_filter", options["installation_type"])
+        division = create_filter("Division", "division_filter", options["division_name"])
+        vendor_type = create_filter("Vendor Type", "vendor_type_filter", options["vendor_type"])
+        vendor_manager = create_filter("Vendor Manager", "vendor_manager_filter", options["vendor_manager"])
+        st.markdown("**Installation Date**")
+        start_date = st.date_input(
+            "From", value=st.session_state["from_date_filter"],
+            min_value=min_date, max_value=max_date, key="from_date_filter"
+        )
+        end_date = st.date_input(
+            "To", value=st.session_state["to_date_filter"],
+            min_value=min_date, max_value=max_date, key="to_date_filter"
+        )
+        if start_date > end_date:
+            st.warning("From date is later than To date; dates have been reversed.")
+            start_date, end_date = end_date, start_date
+        st.button("↻ Reset All Filters", on_click=reset_all_filters, use_container_width=True)
+
+# Apply the latest selections from the filter popup to the data query.
+utility = None if st.session_state["utility_filter"] == "All" else st.session_state["utility_filter"]
+installation_type = None if st.session_state["type_filter"] == "All" else st.session_state["type_filter"]
+division = None if st.session_state["division_filter"] == "All" else st.session_state["division_filter"]
+vendor_type = None if st.session_state["vendor_type_filter"] == "All" else st.session_state["vendor_type_filter"]
+vendor_manager = None if st.session_state["vendor_manager_filter"] == "All" else st.session_state["vendor_manager_filter"]
+start_date = st.session_state["from_date_filter"]
+end_date = st.session_state["to_date_filter"]
+if start_date > end_date:
+    start_date, end_date = end_date, start_date
+
+filters = {
+    "source": source,
+    "utility": utility,
+    "installation_type": installation_type,
+    "division_name": division,
+    "vendor_type": vendor_type,
+    "vendor_manager": vendor_manager,
+    "start_date": start_date,
+    "end_date": end_date
+}
+
 c1, c2, c3, c4 = st.columns(4)
 c1.metric("⚡ Total Installations", f"{int(kpis['total_records']):,}")
 c2.metric("📊 MI Records", f"{int(kpis['mi_records']):,}")
