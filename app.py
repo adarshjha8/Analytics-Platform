@@ -492,49 +492,6 @@ div[data-testid="stPopoverBody"] .st-key-filter_vendor_manager_card label {
 }
 
 
-/* OREO SIDEBAR: emphasize Streamlit's native full-height resize handle.
-   Open Oreo, hover the RIGHT EDGE, then drag left/right to widen the AI panel.
-   Streamlit persists the chosen width in the browser. Double-click resets it. */
-section[data-testid="stSidebar"] [data-testid="stSidebarResizeHandle"] {
-    width: 10px !important;
-    right: -5px !important;
-    cursor: col-resize !important;
-    z-index: 1005 !important;
-    background: transparent !important;
-    transition: background 160ms ease, box-shadow 160ms ease !important;
-}
-section[data-testid="stSidebar"] [data-testid="stSidebarResizeHandle"]::after {
-    content: "⋮";
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 8px;
-    height: 64px;
-    border-radius: 8px;
-    color: transparent;
-    background: transparent;
-    font-size: 19px;
-    font-weight: 900;
-    line-height: 1;
-    pointer-events: none;
-    transition: color 160ms ease, background 160ms ease, box-shadow 160ms ease;
-}
-section[data-testid="stSidebar"] [data-testid="stSidebarResizeHandle"]:hover,
-section[data-testid="stSidebar"] [data-testid="stSidebarResizeHandle"]:active {
-    background: rgba(249, 115, 22, 0.24) !important;
-    box-shadow: 0 0 16px rgba(249, 115, 22, 0.30) !important;
-}
-section[data-testid="stSidebar"] [data-testid="stSidebarResizeHandle"]:hover::after,
-section[data-testid="stSidebar"] [data-testid="stSidebarResizeHandle"]:active::after {
-    color: #fff7ed;
-    background: rgba(249, 115, 22, 0.95);
-    box-shadow: 0 0 14px rgba(249, 115, 22, 0.42);
-}
-
 /* Long AI answers should wrap cleanly inside a wider Oreo sidebar. */
 section[data-testid="stSidebar"] [data-testid="stMarkdownContainer"],
 section[data-testid="stSidebar"] [data-testid="stText"],
@@ -672,28 +629,6 @@ division_data = results["division"]
 
 st.markdown(
     """
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;
-                margin:0 0 7px 0;padding:2px 0 7px 0;border-bottom:1px solid #263653;">
-      <div style="display:flex;align-items:center;gap:11px;">
-        <div style="width:38px;height:38px;min-width:38px;border-radius:11px;
-                    display:flex;align-items:center;justify-content:center;
-                    background:linear-gradient(135deg,#4f46e5,#2563eb);
-                    box-shadow:0 4px 14px #2563eb44;font-size:21px;">⚡</div>
-        <div>
-          <div style="font-size:23px;font-weight:850;line-height:1.12;color:#f8fafc;">
-            AI Analytics Platform
-          </div>
-          <div style="font-size:11px;color:#94a3b8;margin-top:3px;">
-            MI + NMI Installation Intelligence
-          </div>
-        </div>
-      </div>
-      <div style="padding:6px 11px;border:1px solid #30466b;border-radius:9px;
-                  background:#141d33;color:#a5b4fc;font-size:11px;font-weight:650;
-                  white-space:nowrap;">
-        LIVE ANALYTICS WORKSPACE
-      </div>
-    </div>
     <div style="font-size:17px;font-weight:750;color:#f8fafc;line-height:1.15;margin:5px 0 4px 0;">
       Installation Dashboard
     </div>
@@ -891,7 +826,7 @@ with st.sidebar:
         unsafe_allow_html=True
     )
     st.caption("Ask questions about MI, NMI, divisions, vendors and field-worker productivity.")
-    st.caption("↔ Need more room for a long report? Drag the right edge of this sidebar to widen Oreo. Double-click the edge to reset its width.")
+    st.caption("Need more room for a long report? Drag the orange handle on the right edge of Oreo.")
 
     if not gemini_ready:
         st.warning("Gemini API key not detected. Configure GEMINI_API_KEY to chat with Oreo.")
@@ -958,6 +893,149 @@ with st.sidebar:
             except Exception as exc:
                 st.error(f"Oreo couldn't answer this question: {exc}")
                 st.caption("Check your internet connection, Gemini API quota and data paths.")
+
+
+
+st.html(r'''
+<script>
+(() => {
+  const installOreoResizer = () => {
+    const doc = window.parent.document;
+    const sidebar = doc.querySelector('section[data-testid="stSidebar"]');
+    const main = doc.querySelector('[data-testid="stMain"]');
+    if (!sidebar || !main) return;
+
+    // Avoid installing duplicate handles after Streamlit reruns.
+    let handle = sidebar.querySelector('#oreo-sidebar-drag-handle');
+    if (!handle) {
+      handle = doc.createElement('div');
+      handle.id = 'oreo-sidebar-drag-handle';
+      handle.setAttribute('title', 'Drag to expand or shrink Oreo');
+      handle.innerHTML = '<span>⋮</span>';
+      sidebar.appendChild(handle);
+    }
+
+    if (!doc.getElementById('oreo-sidebar-resize-style')) {
+      const style = doc.createElement('style');
+      style.id = 'oreo-sidebar-resize-style';
+      style.textContent = `
+        #oreo-sidebar-drag-handle {
+          position: absolute;
+          top: 0;
+          right: -5px;
+          width: 11px;
+          height: 100%;
+          z-index: 999999;
+          cursor: col-resize;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          background: transparent;
+          touch-action: none;
+        }
+        #oreo-sidebar-drag-handle span {
+          width: 7px;
+          height: 66px;
+          border-radius: 8px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          color: transparent;
+          background: transparent;
+          font-size: 19px;
+          font-weight: 900;
+          transition: all .15s ease;
+          pointer-events: none;
+        }
+        #oreo-sidebar-drag-handle:hover span,
+        #oreo-sidebar-drag-handle.dragging span {
+          color: #fff7ed;
+          background: rgba(249,115,22,.96);
+          box-shadow: 0 0 15px rgba(249,115,22,.45);
+        }
+        section[data-testid="stSidebar"] {
+          position: relative !important;
+          overflow: visible !important;
+        }
+      `;
+      doc.head.appendChild(style);
+    }
+
+    const isOpen = () => {
+      const rect = sidebar.getBoundingClientRect();
+      return rect.width > 80 && rect.right > 0;
+    };
+    handle.style.display = isOpen() ? 'flex' : 'none';
+
+    if (handle.dataset.bound === '1') return;
+    handle.dataset.bound = '1';
+
+    let dragging = false;
+    let startX = 0;
+    let startWidth = 0;
+
+    handle.addEventListener('pointerdown', (event) => {
+      if (!isOpen()) return;
+      dragging = true;
+      startX = event.clientX;
+      startWidth = sidebar.getBoundingClientRect().width;
+      handle.classList.add('dragging');
+      handle.setPointerCapture(event.pointerId);
+      event.preventDefault();
+      event.stopPropagation();
+    });
+
+    handle.addEventListener('pointermove', (event) => {
+      if (!dragging) return;
+      const delta = event.clientX - startX;
+      const nextWidth = Math.max(280, Math.min(760, startWidth + delta));
+      sidebar.style.width = nextWidth + 'px';
+      sidebar.style.minWidth = nextWidth + 'px';
+      sidebar.style.maxWidth = nextWidth + 'px';
+      sidebar.style.flex = '0 0 ' + nextWidth + 'px';
+      sidebar.style.transition = 'none';
+      // Streamlit's main area is flex-based; allow it to consume remaining width.
+      main.style.marginLeft = '0';
+      main.style.width = 'auto';
+      main.style.flex = '1 1 auto';
+      main.style.minWidth = '0';
+      try { window.parent.localStorage.setItem('oreo_sidebar_width', String(nextWidth)); } catch(e) {}
+    });
+
+    const stopDragging = () => {
+      if (!dragging) return;
+      dragging = false;
+      handle.classList.remove('dragging');
+    };
+    handle.addEventListener('pointerup', stopDragging);
+    handle.addEventListener('pointercancel', stopDragging);
+
+    // Restore the user's last chosen width after app reruns/reloads.
+    try {
+      const saved = Number(window.parent.localStorage.getItem('oreo_sidebar_width'));
+      if (saved >= 280 && saved <= 760 && isOpen()) {
+        sidebar.style.width = saved + 'px';
+        sidebar.style.minWidth = saved + 'px';
+        sidebar.style.maxWidth = saved + 'px';
+        sidebar.style.flex = '0 0 ' + saved + 'px';
+      }
+    } catch(e) {}
+
+    // Track collapse/expand changes from Streamlit's own sidebar button.
+    const observer = new MutationObserver(() => {
+      handle.style.display = isOpen() ? 'flex' : 'none';
+    });
+    observer.observe(sidebar, { attributes: true, attributeFilter: ['style', 'class'] });
+  };
+
+  installOreoResizer();
+  const observer = new MutationObserver(() => installOreoResizer());
+  observer.observe(window.parent.document.body, { childList: true, subtree: true });
+  setTimeout(installOreoResizer, 400);
+  setTimeout(installOreoResizer, 1200);
+})();
+</script>
+''', unsafe_allow_javascript=True)
 
 
 # ==========================================================
