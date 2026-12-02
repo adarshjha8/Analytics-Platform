@@ -502,41 +502,79 @@ left_top, right_top = st.columns([0.92, 2.08], gap="small")
 with left_top:
     with st.container(border=True):
         latest_date_kpis = results["latest_date_kpis"]
-        if not latest_date_kpis.empty and latest_date_kpis.iloc[0]["latest_date"] is not None:
-            latest_row = latest_date_kpis.iloc[0]
-            latest_date = pd.to_datetime(latest_row["latest_date"]).strftime("%d %b %Y")
-            st.markdown(f"**Latest Installation Date**  \n{latest_date}")
+        latest_row = latest_date_kpis.iloc[0] if not latest_date_kpis.empty else None
+        latest_date_value = (
+            pd.to_datetime(latest_row["latest_date"], errors="coerce")
+            if latest_row is not None else pd.NaT
+        )
+
+        # pd.NaT is not None; validate the parsed timestamp before strftime.
+        if pd.notna(latest_date_value):
+            latest_date = latest_date_value.strftime("%d %b %Y")
+            st.markdown(f"**Latest Installation Date**  \\n{latest_date}")
             m1, m2 = st.columns(2)
-            m1.metric("MI", f"{int(latest_row['mi_records']):,}")
-            m2.metric("NMI", f"{int(latest_row['nmi_records']):,}")
+
+            mi_count = pd.to_numeric(latest_row["mi_records"], errors="coerce")
+            nmi_count = pd.to_numeric(latest_row["nmi_records"], errors="coerce")
+            m1.metric("MI", f"{int(0 if pd.isna(mi_count) else mi_count):,}")
+            m2.metric("NMI", f"{int(0 if pd.isna(nmi_count) else nmi_count):,}")
         else:
-            st.info("No installation records for selected filters.")
+            st.markdown("**Latest Installation Date**")
+            st.info("No valid installation date is available for the selected filters.")
 
 with right_top:
     with st.container(border=True):
         st.markdown("**Monthly Installation Trend**")
         if not monthly.empty:
-            monthly_chart = monthly.sort_values("month").copy()
-            monthly_chart["month_label"] = pd.to_datetime(monthly_chart["month"]).dt.strftime("%b %Y")
-            fig_monthly = px.bar(
-                monthly_chart, x="month_label", y=["mi_records", "nmi_records"],
-                barmode="group", text_auto=True,
-                color_discrete_map={"mi_records": "#3b9cff", "nmi_records": "#F97316"},
-                labels={"month_label": "Month", "value": "Records", "variable": "Type"}
+            monthly_chart = monthly.copy()
+            monthly_chart["month"] = pd.to_datetime(
+                monthly_chart["month"], errors="coerce"
             )
-            fig_monthly.update_traces(
-                texttemplate="%{y:,}", textposition="inside",
-                insidetextanchor="middle", textfont=dict(color="white", size=10),
-                cliponaxis=False
-            )
-            fig_monthly.update_layout(
-                template="plotly_dark", paper_bgcolor="rgba(0,0,0,0)",
-                plot_bgcolor="rgba(0,0,0,0)", height=195,
-                margin=dict(l=5, r=5, t=5, b=5),
-                xaxis_title="", yaxis_title="Records", legend_title_text=""
-            )
-            fig_monthly.update_xaxes(type="category", showgrid=False)
-            st.plotly_chart(fig_monthly, use_container_width=True, config={"displayModeBar": False})
+            monthly_chart = monthly_chart.dropna(subset=["month"]).sort_values("month")
+
+            if not monthly_chart.empty:
+                monthly_chart["month_label"] = monthly_chart["month"].dt.strftime("%b %Y")
+                fig_monthly = px.bar(
+                    monthly_chart,
+                    x="month_label",
+                    y=["mi_records", "nmi_records"],
+                    barmode="group",
+                    text_auto=True,
+                    color_discrete_map={
+                        "mi_records": "#3b9cff",
+                        "nmi_records": "#F97316"
+                    },
+                    labels={
+                        "month_label": "Month",
+                        "value": "Records",
+                        "variable": "Type"
+                    }
+                )
+                fig_monthly.update_traces(
+                    texttemplate="%{y:,}",
+                    textposition="inside",
+                    insidetextanchor="middle",
+                    textfont=dict(color="white", size=10),
+                    cliponaxis=False
+                )
+                fig_monthly.update_layout(
+                    template="plotly_dark",
+                    paper_bgcolor="rgba(0,0,0,0)",
+                    plot_bgcolor="rgba(0,0,0,0)",
+                    height=195,
+                    margin=dict(l=5, r=5, t=5, b=5),
+                    xaxis_title="",
+                    yaxis_title="Records",
+                    legend_title_text=""
+                )
+                fig_monthly.update_xaxes(type="category", showgrid=False)
+                st.plotly_chart(
+                    fig_monthly,
+                    use_container_width=True,
+                    config={"displayModeBar": False}
+                )
+            else:
+                st.info("No valid monthly installation dates are available.")
         else:
             st.info("No monthly data available.")
 
