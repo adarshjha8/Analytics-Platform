@@ -472,7 +472,7 @@ st.markdown(
       </div>
     </div>
     <div style="font-size:17px;font-weight:750;color:#f8fafc;line-height:1.15;margin:5px 0 4px 0;">
-      Installation Dashboard
+      AI Analytics Platform
     </div>
     <div style="font-size:11px;color:#94a3b8;margin-bottom:2px;">
       Latest installation performance overview
