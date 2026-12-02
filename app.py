@@ -555,6 +555,19 @@ div[data-testid="stPopover"] > button {
     min-width: 230px !important;
     max-width: 340px !important;
 }
+\n
+/* Right-align the dashboard filter popover in the heading row. */
+div[data-testid="stPopover"] {
+    width: 100% !important;
+    max-width: 340px !important;
+    margin-left: auto !important;
+    margin-right: 0 !important;
+}
+div[data-testid="stPopover"] > button {
+    width: 100% !important;
+    min-width: 210px !important;
+    max-width: 340px !important;
+}
 \n</style>
 """)
 
@@ -677,70 +690,78 @@ division_data = results["division"]
 # 11. COMPACT ONE-SCREEN DASHBOARD
 # ==========================================================
 
-# Visible page heading. Use Streamlit Markdown HTML (not st.html) for
-# consistent rendering in hosted Streamlit deployments.
-st.markdown(
-    """
-    <div style="
-        display:block !important;
-        width:fit-content !important;
-        max-width:100% !important;
-        box-sizing:border-box !important;
-        background:#d9f99d !important;
-        color:#12351f !important;
-        padding:9px 18px !important;
-        margin:2px 0 6px 0 !important;
-        border:1px solid #bbf7d0 !important;
-        border-radius:11px !important;
-        font-size:24px !important;
-        font-weight:850 !important;
-        line-height:1.25 !important;
-        visibility:visible !important;
-        opacity:1 !important;
-    ">
-        AI Analytics Platform
-    </div>
-    <div style="font-size:11px;color:#94a3b8;margin:0 0 8px 1px;">
-        Latest installation performance overview
-    </div>
-    """,
-    unsafe_allow_html=True
-)
-
 total_divisions = division_data["division_name"].nunique() if not division_data.empty else 0
 
-# Keep the filter popover near the left edge so its panel stays inside the viewport.
-_filter_col, _filter_space = st.columns([0.90, 3.10], gap="small")
+# Put the title in the wide left area and Dashboard Filters at the far right.
+# Both controls share one row so the title uses the space previously occupied
+# by the filter button.
+_heading_col, _filter_col = st.columns([3.25, 1.15], gap="medium")
+
+with _heading_col:
+    st.markdown(
+        """
+        <div style="
+            display:inline-block !important;
+            width:fit-content !important;
+            max-width:100% !important;
+            box-sizing:border-box !important;
+            background:linear-gradient(135deg,#d9f99d 0%,#bbf7d0 100%) !important;
+            color:#12351f !important;
+            padding:9px 18px !important;
+            margin:2px 0 6px 0 !important;
+            border:1px solid #bbf7d0 !important;
+            border-radius:11px !important;
+            font-size:24px !important;
+            font-weight:850 !important;
+            line-height:1.25 !important;
+            visibility:visible !important;
+            opacity:1 !important;
+        ">
+            AI Analytics Platform
+        </div>
+        <div style="font-size:11px;color:#94a3b8;margin:0 0 8px 1px;">
+            Latest installation performance overview
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
+
 with _filter_col:
-    with st.popover("⚙ Dashboard Filters", use_container_width=True):
-        st.markdown("### Dashboard Filters")
-        with st.container(key="filter_utility_card"):
-            utility = create_filter("Utility", "utility_filter", options["utility"])
-
-        with st.container(key="filter_installation_type_card"):
-            installation_type = create_filter("Installation Type", "type_filter", options["installation_type"])
-
-        with st.container(key="filter_division_card"):
-            division = create_filter("Division", "division_filter", options["division_name"])
-
-        with st.container(key="filter_vendor_type_card"):
-            vendor_type = create_filter("Vendor Type", "vendor_type_filter", options["vendor_type"])
-
-        with st.container(key="filter_vendor_manager_card"):
-            vendor_manager = create_filter("Vendor Manager", "vendor_manager_filter", options["vendor_manager"])
-        st.markdown("**Installation Date**")
-        start_date = st.date_input(
-            "From", value=st.session_state["from_date_filter"],
-            min_value=min_date, max_value=max_date, key="from_date_filter"
+    with st.container():
+        st.markdown(
+            "<div style='height:5px'></div>",
+            unsafe_allow_html=True
         )
-        end_date = st.date_input(
-            "To", value=st.session_state["to_date_filter"],
-            min_value=min_date, max_value=max_date, key="to_date_filter"
-        )
-        if start_date > end_date:
-            st.warning("From date is later than To date; dates have been reversed.")
-            start_date, end_date = end_date, start_date
-        st.button("↻ Reset All Filters", on_click=reset_all_filters, use_container_width=True)
+        with st.popover("⚙ Dashboard Filters", use_container_width=True):
+            st.markdown("### Dashboard Filters")
+            with st.container(key="filter_utility_card"):
+                utility = create_filter("Utility", "utility_filter", options["utility"])
+
+            with st.container(key="filter_installation_type_card"):
+                installation_type = create_filter("Installation Type", "type_filter", options["installation_type"])
+
+            with st.container(key="filter_division_card"):
+                division = create_filter("Division", "division_filter", options["division_name"])
+
+            with st.container(key="filter_vendor_type_card"):
+                vendor_type = create_filter("Vendor Type", "vendor_type_filter", options["vendor_type"])
+
+            with st.container(key="filter_vendor_manager_card"):
+                vendor_manager = create_filter("Vendor Manager", "vendor_manager_filter", options["vendor_manager"])
+            st.markdown("**Installation Date**")
+            start_date = st.date_input(
+                "From", value=st.session_state["from_date_filter"],
+                min_value=min_date, max_value=max_date, key="from_date_filter"
+            )
+            end_date = st.date_input(
+                "To", value=st.session_state["to_date_filter"],
+                min_value=min_date, max_value=max_date, key="to_date_filter"
+            )
+            if start_date > end_date:
+                st.warning("From date is later than To date; dates have been reversed.")
+                start_date, end_date = end_date, start_date
+            st.button("↻ Reset All Filters", on_click=reset_all_filters, use_container_width=True)
+
 
 # Apply the latest selections from the filter popup to the data query.
 utility = None if st.session_state["utility_filter"] == "All" else st.session_state["utility_filter"]
