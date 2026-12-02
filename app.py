@@ -327,19 +327,6 @@ div[data-testid="stPopover"] > button:hover {
 }
 
 
-/* Manual sidebar resizing: drag the sidebar's right edge.
-   Keep Streamlit's native sidebar controls and resize behavior enabled. */
-section[data-testid="stSidebar"] {
-    min-width: 260px !important;
-    max-width: 620px !important;
-    resize: horizontal !important;
-    overflow: auto !important;
-}
-section[data-testid="stSidebar"]:hover {
-    border-right-color: rgba(251, 146, 60, 0.72) !important;
-}
-
-
 /* FILTER POPOVER: glass panel with layered shadow */
 div[data-testid="stPopoverBody"],
 div[data-testid="stPopover"] [data-testid="stPopoverBody"] {
@@ -423,6 +410,84 @@ div[data-testid="stPopoverBody"] .stButton button {
 div[data-testid="stPopoverBody"] .stButton button:hover {
     transform: translateY(-1px);
     box-shadow: 0 8px 17px rgba(0,0,0,.28) !important;
+}
+
+
+/* Sidebar width and collapse/reflow are left to Streamlit's native layout. */
+
+
+/* Each dropdown card gets a distinct, clearly visible glass colour */
+div[data-testid="stPopoverBody"] .st-key-filter_utility_card {
+    background: linear-gradient(135deg, rgba(37, 99, 235, .42), rgba(30, 64, 175, .28)) !important;
+    border: 1px solid rgba(96, 165, 250, .62) !important;
+    border-left: 4px solid #60a5fa !important;
+}
+div[data-testid="stPopoverBody"] .st-key-filter_installation_type_card {
+    background: linear-gradient(135deg, rgba(13, 148, 136, .42), rgba(15, 118, 110, .27)) !important;
+    border: 1px solid rgba(45, 212, 191, .60) !important;
+    border-left: 4px solid #2dd4bf !important;
+}
+div[data-testid="stPopoverBody"] .st-key-filter_division_card {
+    background: linear-gradient(135deg, rgba(124, 58, 237, .43), rgba(91, 33, 182, .28)) !important;
+    border: 1px solid rgba(167, 139, 250, .62) !important;
+    border-left: 4px solid #a78bfa !important;
+}
+div[data-testid="stPopoverBody"] .st-key-filter_vendor_type_card {
+    background: linear-gradient(135deg, rgba(234, 88, 12, .43), rgba(154, 52, 18, .28)) !important;
+    border: 1px solid rgba(251, 146, 60, .62) !important;
+    border-left: 4px solid #fb923c !important;
+}
+div[data-testid="stPopoverBody"] .st-key-filter_vendor_manager_card {
+    background: linear-gradient(135deg, rgba(219, 39, 119, .42), rgba(157, 23, 77, .28)) !important;
+    border: 1px solid rgba(244, 114, 182, .62) !important;
+    border-left: 4px solid #f472b6 !important;
+}
+
+/* Shared glass-card surface */
+div[data-testid="stPopoverBody"] .st-key-filter_utility_card,
+div[data-testid="stPopoverBody"] .st-key-filter_installation_type_card,
+div[data-testid="stPopoverBody"] .st-key-filter_division_card,
+div[data-testid="stPopoverBody"] .st-key-filter_vendor_type_card,
+div[data-testid="stPopoverBody"] .st-key-filter_vendor_manager_card {
+    padding: 10px 12px 7px !important;
+    margin: 8px 0 !important;
+    border-radius: 14px !important;
+    box-shadow:
+        0 8px 18px rgba(0, 0, 0, .24),
+        inset 0 1px 0 rgba(255, 255, 255, .16) !important;
+    backdrop-filter: blur(16px) saturate(150%) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(150%) !important;
+    transition: transform 160ms ease, box-shadow 160ms ease !important;
+}
+div[data-testid="stPopoverBody"] .st-key-filter_utility_card:hover,
+div[data-testid="stPopoverBody"] .st-key-filter_installation_type_card:hover,
+div[data-testid="stPopoverBody"] .st-key-filter_division_card:hover,
+div[data-testid="stPopoverBody"] .st-key-filter_vendor_type_card:hover,
+div[data-testid="stPopoverBody"] .st-key-filter_vendor_manager_card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 11px 23px rgba(0, 0, 0, .30),
+                inset 0 1px 0 rgba(255, 255, 255, .20) !important;
+}
+
+/* Keep each dropdown itself readable while retaining its coloured glass card */
+div[data-testid="stPopoverBody"] .st-key-filter_utility_card [data-baseweb="select"] > div,
+div[data-testid="stPopoverBody"] .st-key-filter_installation_type_card [data-baseweb="select"] > div,
+div[data-testid="stPopoverBody"] .st-key-filter_division_card [data-baseweb="select"] > div,
+div[data-testid="stPopoverBody"] .st-key-filter_vendor_type_card [data-baseweb="select"] > div,
+div[data-testid="stPopoverBody"] .st-key-filter_vendor_manager_card [data-baseweb="select"] > div {
+    background: rgba(10, 18, 34, .48) !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, .25) !important;
+    border-radius: 10px !important;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, .22) !important;
+}
+div[data-testid="stPopoverBody"] .st-key-filter_utility_card label,
+div[data-testid="stPopoverBody"] .st-key-filter_installation_type_card label,
+div[data-testid="stPopoverBody"] .st-key-filter_division_card label,
+div[data-testid="stPopoverBody"] .st-key-filter_vendor_type_card label,
+div[data-testid="stPopoverBody"] .st-key-filter_vendor_manager_card label {
+    color: #ffffff !important;
+    font-weight: 650 !important;
 }
 
 </style>
@@ -588,11 +653,20 @@ _filter_spacer1, _filter_spacer2, _filter_spacer3, _filter_col = st.columns(4)
 with _filter_col:
     with st.popover("⚙ Dashboard Filters", use_container_width=True):
         st.markdown("### Dashboard Filters")
-        utility = create_filter("Utility", "utility_filter", options["utility"])
-        installation_type = create_filter("Installation Type", "type_filter", options["installation_type"])
-        division = create_filter("Division", "division_filter", options["division_name"])
-        vendor_type = create_filter("Vendor Type", "vendor_type_filter", options["vendor_type"])
-        vendor_manager = create_filter("Vendor Manager", "vendor_manager_filter", options["vendor_manager"])
+        with st.container(key="filter_utility_card"):
+            utility = create_filter("Utility", "utility_filter", options["utility"])
+
+        with st.container(key="filter_installation_type_card"):
+            installation_type = create_filter("Installation Type", "type_filter", options["installation_type"])
+
+        with st.container(key="filter_division_card"):
+            division = create_filter("Division", "division_filter", options["division_name"])
+
+        with st.container(key="filter_vendor_type_card"):
+            vendor_type = create_filter("Vendor Type", "vendor_type_filter", options["vendor_type"])
+
+        with st.container(key="filter_vendor_manager_card"):
+            vendor_manager = create_filter("Vendor Manager", "vendor_manager_filter", options["vendor_manager"])
         st.markdown("**Installation Date**")
         start_date = st.date_input(
             "From", value=st.session_state["from_date_filter"],
