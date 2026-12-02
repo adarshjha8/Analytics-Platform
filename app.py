@@ -45,6 +45,52 @@ html("""
     color: #f1f5f9;
 }
 
+/* OREO ASSISTANT SIDEBAR — translucent orange glass styling */
+section[data-testid="stSidebar"] {
+    background: rgba(249, 115, 22, 0.12) !important;
+    border-right: 1px solid rgba(251, 146, 60, 0.30) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+}
+
+section[data-testid="stSidebar"] > div {
+    background: rgba(249, 115, 22, 0.08) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+}
+
+/* Light orange tint for the chat form and suggestion container */
+section[data-testid="stSidebar"] [data-testid="stForm"],
+section[data-testid="stSidebar"] [data-testid="stExpander"] {
+    background: rgba(249, 115, 22, 0.07) !important;
+    border: 1px solid rgba(251, 146, 60, 0.26) !important;
+    border-radius: 13px !important;
+}
+
+/* Sidebar text input */
+section[data-testid="stSidebar"] textarea,
+section[data-testid="stSidebar"] input {
+    background: rgba(255, 255, 255, 0.07) !important;
+    color: #fff7ed !important;
+    border: 1px solid rgba(251, 146, 60, 0.38) !important;
+    border-radius: 10px !important;
+}
+
+/* Orange Ask Oreo and suggested-question buttons */
+section[data-testid="stSidebar"] .stButton button,
+section[data-testid="stSidebar"] [data-testid="stFormSubmitButton"] button {
+    background: rgba(234, 88, 12, 0.78) !important;
+    color: #fff !important;
+    border: 1px solid rgba(251, 146, 60, 0.62) !important;
+    border-radius: 10px !important;
+}
+
+section[data-testid="stSidebar"] .stButton button:hover,
+section[data-testid="stSidebar"] [data-testid="stFormSubmitButton"] button:hover {
+    background: rgba(249, 115, 22, 0.94) !important;
+    border-color: #fdba74 !important;
+}
+
 header[data-testid="stHeader"] {
     background: #0b1020;
 }
