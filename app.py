@@ -505,6 +505,21 @@ section[data-testid="stSidebar"] [data-testid="stDataFrame"] {
     max-width: 100% !important;
 }
 
+/* Prevent the filter popover from being cut off by the viewport. */
+div[data-testid="stPopover"] { position: relative !important; z-index: 1000 !important; }
+div[data-testid="stPopoverBody"] {
+    width: min(380px, 88vw) !important;
+    max-width: 88vw !important;
+    max-height: 76vh !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+}
+div[data-testid="stPopoverBody"] > div { min-width: 0 !important; }
+
+/* Keep the sidebar content usable while its width is being adjusted. */
+section[data-testid="stSidebar"] { min-width: 0; }
+section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] { min-width: 0; }
+
 </style>
 """)
 
@@ -629,10 +644,15 @@ division_data = results["division"]
 
 st.markdown(
     """
-    <div style="font-size:17px;font-weight:750;color:#f8fafc;line-height:1.15;margin:5px 0 4px 0;">
-      Installation Dashboard
+    <div style="display:inline-flex;align-items:center;gap:10px;
+                background:linear-gradient(135deg,#d9f99d 0%,#bbf7d0 100%);
+                color:#12351f;padding:9px 18px;border-radius:12px;
+                font-size:23px;font-weight:850;letter-spacing:.2px;
+                line-height:1.2;margin:5px 0 7px 0;
+                box-shadow:0 5px 18px rgba(134,239,172,.16);">
+      AI Analytics Platform
     </div>
-    <div style="font-size:11px;color:#94a3b8;margin-bottom:2px;">
+    <div style="font-size:11px;color:#94a3b8;margin-bottom:5px;">
       Latest installation performance overview
     </div>
     """,
@@ -641,8 +661,8 @@ st.markdown(
 
 total_divisions = division_data["division_name"].nunique() if not division_data.empty else 0
 
-# Dashboard filters sit directly above the Divisions KPI (far-right column).
-_filter_spacer1, _filter_spacer2, _filter_spacer3, _filter_col = st.columns(4)
+# Keep the filter popover near the left edge so its panel stays inside the viewport.
+_filter_col, _filter_space = st.columns([1, 3], gap="small")
 with _filter_col:
     with st.popover("⚙ Dashboard Filters", use_container_width=True):
         st.markdown("### Dashboard Filters")
@@ -902,15 +922,13 @@ st.html(r'''
   const installOreoResizer = () => {
     const doc = window.parent.document;
     const sidebar = doc.querySelector('section[data-testid="stSidebar"]');
-    const main = doc.querySelector('[data-testid="stMain"]');
-    if (!sidebar || !main) return;
+    if (!sidebar) return;
 
-    // Avoid installing duplicate handles after Streamlit reruns.
     let handle = sidebar.querySelector('#oreo-sidebar-drag-handle');
     if (!handle) {
       handle = doc.createElement('div');
       handle.id = 'oreo-sidebar-drag-handle';
-      handle.setAttribute('title', 'Drag to expand or shrink Oreo');
+      handle.title = 'Drag horizontally to expand or shrink Oreo';
       handle.innerHTML = '<span>⋮</span>';
       sidebar.appendChild(handle);
     }
@@ -919,60 +937,61 @@ st.html(r'''
       const style = doc.createElement('style');
       style.id = 'oreo-sidebar-resize-style';
       style.textContent = `
-        #oreo-sidebar-drag-handle {
-          position: absolute;
-          top: 0;
-          right: -5px;
-          width: 11px;
-          height: 100%;
-          z-index: 999999;
-          cursor: col-resize;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          background: transparent;
-          touch-action: none;
-        }
-        #oreo-sidebar-drag-handle span {
-          width: 7px;
-          height: 66px;
-          border-radius: 8px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          color: transparent;
-          background: transparent;
-          font-size: 19px;
-          font-weight: 900;
-          transition: all .15s ease;
-          pointer-events: none;
-        }
-        #oreo-sidebar-drag-handle:hover span,
-        #oreo-sidebar-drag-handle.dragging span {
-          color: #fff7ed;
-          background: rgba(249,115,22,.96);
-          box-shadow: 0 0 15px rgba(249,115,22,.45);
-        }
         section[data-testid="stSidebar"] {
           position: relative !important;
           overflow: visible !important;
+          flex-shrink: 0 !important;
         }
+        #oreo-sidebar-drag-handle {
+          position: absolute; top: 0; right: -6px; width: 13px; height: 100%;
+          z-index: 999999; cursor: col-resize; display: flex;
+          align-items: center; justify-content: center;
+          background: transparent; touch-action: none;
+        }
+        #oreo-sidebar-drag-handle span {
+          width: 7px; height: 72px; border-radius: 8px;
+          display: flex; align-items: center; justify-content: center;
+          color: transparent; background: transparent; font-size: 19px;
+          font-weight: 900; transition: all .15s ease; pointer-events: none;
+        }
+        #oreo-sidebar-drag-handle:hover span,
+        #oreo-sidebar-drag-handle.dragging span {
+          color: #fff7ed; background: rgba(249,115,22,.98);
+          box-shadow: 0 0 15px rgba(249,115,22,.5);
+        }
+        body.oreo-resizing, body.oreo-resizing * { cursor: col-resize !important; user-select: none !important; }
       `;
       doc.head.appendChild(style);
     }
 
     const isOpen = () => {
-      const rect = sidebar.getBoundingClientRect();
-      return rect.width > 80 && rect.right > 0;
+      const r = sidebar.getBoundingClientRect();
+      return r.width > 100 && r.right > 0;
     };
     handle.style.display = isOpen() ? 'flex' : 'none';
-
     if (handle.dataset.bound === '1') return;
     handle.dataset.bound = '1';
 
-    let dragging = false;
-    let startX = 0;
-    let startWidth = 0;
+    let dragging = false, startX = 0, startWidth = 0;
+    const applyWidth = (width) => {
+      const w = Math.max(280, Math.min(760, Math.min(width, window.parent.innerWidth - 320)));
+      sidebar.style.setProperty('width', w + 'px', 'important');
+      sidebar.style.setProperty('min-width', w + 'px', 'important');
+      sidebar.style.setProperty('max-width', w + 'px', 'important');
+      sidebar.style.setProperty('flex', '0 0 ' + w + 'px', 'important');
+      const layoutParent = sidebar.parentElement;
+      if (layoutParent) {
+        layoutParent.style.setProperty('display', 'flex', 'important');
+        layoutParent.style.setProperty('align-items', 'stretch', 'important');
+      }
+      const main = doc.querySelector('[data-testid="stMain"]');
+      if (main) {
+        main.style.setProperty('min-width', '0', 'important');
+        main.style.setProperty('flex', '1 1 0%', 'important');
+        main.style.setProperty('width', '0', 'important');
+      }
+      try { window.parent.localStorage.setItem('oreo_sidebar_width', String(w)); } catch (e) {}
+    };
 
     handle.addEventListener('pointerdown', (event) => {
       if (!isOpen()) return;
@@ -980,48 +999,29 @@ st.html(r'''
       startX = event.clientX;
       startWidth = sidebar.getBoundingClientRect().width;
       handle.classList.add('dragging');
+      doc.body.classList.add('oreo-resizing');
       handle.setPointerCapture(event.pointerId);
       event.preventDefault();
       event.stopPropagation();
     });
-
     handle.addEventListener('pointermove', (event) => {
       if (!dragging) return;
-      const delta = event.clientX - startX;
-      const nextWidth = Math.max(280, Math.min(760, startWidth + delta));
-      sidebar.style.width = nextWidth + 'px';
-      sidebar.style.minWidth = nextWidth + 'px';
-      sidebar.style.maxWidth = nextWidth + 'px';
-      sidebar.style.flex = '0 0 ' + nextWidth + 'px';
-      sidebar.style.transition = 'none';
-      // Streamlit's main area is flex-based; allow it to consume remaining width.
-      main.style.marginLeft = '0';
-      main.style.width = 'auto';
-      main.style.flex = '1 1 auto';
-      main.style.minWidth = '0';
-      try { window.parent.localStorage.setItem('oreo_sidebar_width', String(nextWidth)); } catch(e) {}
+      applyWidth(startWidth + event.clientX - startX);
     });
-
     const stopDragging = () => {
       if (!dragging) return;
       dragging = false;
       handle.classList.remove('dragging');
+      doc.body.classList.remove('oreo-resizing');
     };
     handle.addEventListener('pointerup', stopDragging);
     handle.addEventListener('pointercancel', stopDragging);
 
-    // Restore the user's last chosen width after app reruns/reloads.
     try {
       const saved = Number(window.parent.localStorage.getItem('oreo_sidebar_width'));
-      if (saved >= 280 && saved <= 760 && isOpen()) {
-        sidebar.style.width = saved + 'px';
-        sidebar.style.minWidth = saved + 'px';
-        sidebar.style.maxWidth = saved + 'px';
-        sidebar.style.flex = '0 0 ' + saved + 'px';
-      }
-    } catch(e) {}
+      if (saved >= 280 && saved <= 760 && isOpen()) applyWidth(saved);
+    } catch (e) {}
 
-    // Track collapse/expand changes from Streamlit's own sidebar button.
     const observer = new MutationObserver(() => {
       handle.style.display = isOpen() ? 'flex' : 'none';
     });
