@@ -1,5 +1,5 @@
+
 import streamlit as st
-import streamlit.components.v1 as components
 import plotly.express as px
 import textwrap
 import pandas as pd
@@ -57,39 +57,6 @@ section[data-testid="stSidebar"] > div {
     background: rgba(249, 115, 22, 0.08) !important;
     backdrop-filter: blur(14px) !important;
     -webkit-backdrop-filter: blur(14px) !important;
-    width: 100% !important;
-}
-
-/* DRAGGABLE SIDEBAR HANDLE (injected by the script near the bottom of this file) */
-.oreo-resize-handle {
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: 9px;
-    height: 100%;
-    cursor: col-resize;
-    z-index: 999999;
-    background: transparent;
-    transition: background 150ms ease;
-}
-.oreo-resize-handle::after {
-    content: "";
-    position: absolute;
-    top: 50%;
-    right: 3px;
-    width: 3px;
-    height: 46px;
-    margin-top: -23px;
-    border-radius: 3px;
-    background: rgba(253, 186, 116, 0.65);
-}
-.oreo-resize-handle:hover,
-body.oreo-resizing .oreo-resize-handle {
-    background: rgba(251, 146, 60, 0.35);
-}
-body.oreo-resizing {
-    user-select: none !important;
-    cursor: col-resize !important;
 }
 
 /* Light orange tint for the chat form and suggestion container */
@@ -128,7 +95,7 @@ header[data-testid="stHeader"] {
     background: #0b1020;
 }
 
-/* LEFT EDGE: display OREO (light orange) instead of the collapsed-sidebar chevrons.
+/* LEFT EDGE: display OREO instead of the collapsed-sidebar chevrons.
    The native Streamlit control remains clickable. */
 [data-testid="stSidebarCollapsedControl"],
 [data-testid="collapsedControl"],
@@ -141,9 +108,9 @@ button[data-testid="collapsedControl"],
     height: 40px !important;
     padding: 0 !important;
     border-radius: 0 0 14px 0 !important;
-    background: linear-gradient(135deg, #fed7aa, #fdba74) !important;
-    border: 1px solid #fb923c !important;
-    box-shadow: 0 3px 12px rgba(251, 146, 60, 0.35) !important;
+    background: linear-gradient(135deg,#4f46e5,#2563eb) !important;
+    border: 1px solid #6475ff !important;
+    box-shadow: 0 3px 12px rgba(0,0,0,.25) !important;
     position: relative !important;
 }
 [data-testid="stSidebarCollapsedControl"] svg,
@@ -164,7 +131,7 @@ button[data-testid="collapsedControl"]::after,
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    color: #7c2d12 !important;
+    color: #fff !important;
     font-size: 14px !important;
     font-weight: 800 !important;
     white-space: nowrap !important;
@@ -316,10 +283,14 @@ section[data-testid="stMain"] > div { max-width: 100% !important; }
 [data-testid="stHeader"] [data-testid="stSidebarCollapsedControl"] button::after,
 [data-testid="stHeader"] [data-testid="collapsedControl"] button::after {
     content: "Oreo" !important;
-    color: #7c2d12 !important;
+    color: white !important;
     font-weight: 800 !important;
     font-size: 15px !important;
 }
+
+
+
+
 
 
 /* Filters button placed above the Divisions KPI. */
@@ -335,76 +306,8 @@ div[data-testid="stPopover"] > button {
     opacity: 1 !important;
 }
 
-/* MAIN PAGE HEADING — light green fill with shadow effects */
-.ai-heading-wrap {
-    display: flex;
-    justify-content: center;
-    margin: 4px 0 10px 0;
-}
-.ai-heading {
-    width: 100%;
-    text-align: center;
-    padding: 12px 20px;
-    border-radius: 16px;
-    background: linear-gradient(135deg, #d9f99d 0%, #86efac 100%);
-    color: #14532d;
-    font-size: 27px;
-    font-weight: 850;
-    letter-spacing: 0.4px;
-    text-shadow: 0 2px 4px rgba(255, 255, 255, 0.55);
-    border: 1px solid rgba(255, 255, 255, 0.55);
-    box-shadow:
-        0 12px 28px rgba(74, 222, 128, 0.35),
-        0 6px 12px rgba(0, 0, 0, 0.35),
-        inset 0 2px 0 rgba(255, 255, 255, 0.65),
-        inset 0 -3px 6px rgba(22, 101, 52, 0.18);
-}
-
 </style>
 """)
-
-
-# ==========================================================
-# 3b. DIFFERENT COLOUR FOR EACH FILTER DROPDOWN
-# ==========================================================
-
-# container key -> (fill colour, border colour)
-FILTER_COLORS = {
-    "flt_utility":        ("#7c3aed", "#c4b5fd"),   # purple
-    "flt_type":           ("#0284c7", "#7dd3fc"),   # sky blue
-    "flt_division":       ("#ea580c", "#fdba74"),   # orange
-    "flt_vendor_type":    ("#059669", "#6ee7b7"),   # emerald
-    "flt_vendor_manager": ("#db2777", "#f9a8d4"),   # pink
-    "flt_from":           ("#ca8a04", "#fde047"),   # amber
-    "flt_to":             ("#0d9488", "#5eead4"),   # teal
-}
-
-_filter_css = ""
-for _k, (_fill, _border) in FILTER_COLORS.items():
-    _filter_css += f"""
-.st-key-{_k} label p {{
-    color: {_border} !important;
-    font-weight: 700 !important;
-}}
-.st-key-{_k} div[data-baseweb="select"] > div,
-.st-key-{_k} div[data-baseweb="input"],
-.st-key-{_k} div[data-baseweb="input"] > div,
-.st-key-{_k} .stDateInput input {{
-    background: {_fill} !important;
-    border-color: {_border} !important;
-    color: #ffffff !important;
-    border-radius: 10px !important;
-}}
-.st-key-{_k} div[data-baseweb="select"] *,
-.st-key-{_k} .stDateInput input {{
-    color: #ffffff !important;
-}}
-.st-key-{_k} div[data-baseweb="select"] svg {{
-    fill: #ffffff !important;
-}}
-"""
-
-html(f"<style>{_filter_css}</style>")
 
 
 # ==========================================================
@@ -468,15 +371,13 @@ if "to_date_filter" not in st.session_state:
 
 source = None
 
-def create_filter(label, key, values, color_key):
+def create_filter(label, key, values):
     clean_values = sorted({
         str(value).strip()
         for value in values
         if value is not None and str(value).strip()
     })
-    # The keyed container gives each dropdown its own CSS class (st-key-<color_key>)
-    with st.container(key=color_key):
-        selected = st.selectbox(label, options=["All"] + clean_values, key=key)
+    selected = st.selectbox(label, options=["All"] + clean_values, key=key)
     return None if selected == "All" else selected
 
 
@@ -527,11 +428,35 @@ division_data = results["division"]
 # 11. COMPACT ONE-SCREEN DASHBOARD
 # ==========================================================
 
-# Single heading: "AI Analytics Platform" (light green fill + shadow)
 st.markdown(
     """
-    <div class="ai-heading-wrap">
-      <div class="ai-heading">AI Analytics Platform</div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;
+                margin:0 0 7px 0;padding:2px 0 7px 0;border-bottom:1px solid #263653;">
+      <div style="display:flex;align-items:center;gap:11px;">
+        <div style="width:38px;height:38px;min-width:38px;border-radius:11px;
+                    display:flex;align-items:center;justify-content:center;
+                    background:linear-gradient(135deg,#4f46e5,#2563eb);
+                    box-shadow:0 4px 14px #2563eb44;font-size:21px;">⚡</div>
+        <div>
+          <div style="font-size:23px;font-weight:850;line-height:1.12;color:#f8fafc;">
+            AI Analytics Platform
+          </div>
+          <div style="font-size:11px;color:#94a3b8;margin-top:3px;">
+            MI + NMI Installation Intelligence
+          </div>
+        </div>
+      </div>
+      <div style="padding:6px 11px;border:1px solid #30466b;border-radius:9px;
+                  background:#141d33;color:#a5b4fc;font-size:11px;font-weight:650;
+                  white-space:nowrap;">
+        LIVE ANALYTICS WORKSPACE
+      </div>
+    </div>
+    <div style="font-size:17px;font-weight:750;color:#f8fafc;line-height:1.15;margin:5px 0 4px 0;">
+      Installation Dashboard
+    </div>
+    <div style="font-size:11px;color:#94a3b8;margin-bottom:2px;">
+      Latest installation performance overview
     </div>
     """,
     unsafe_allow_html=True
@@ -544,22 +469,20 @@ _filter_spacer1, _filter_spacer2, _filter_spacer3, _filter_col = st.columns(4)
 with _filter_col:
     with st.popover("⚙ Dashboard Filters", use_container_width=True):
         st.markdown("### Dashboard Filters")
-        utility = create_filter("Utility", "utility_filter", options["utility"], "flt_utility")
-        installation_type = create_filter("Installation Type", "type_filter", options["installation_type"], "flt_type")
-        division = create_filter("Division", "division_filter", options["division_name"], "flt_division")
-        vendor_type = create_filter("Vendor Type", "vendor_type_filter", options["vendor_type"], "flt_vendor_type")
-        vendor_manager = create_filter("Vendor Manager", "vendor_manager_filter", options["vendor_manager"], "flt_vendor_manager")
+        utility = create_filter("Utility", "utility_filter", options["utility"])
+        installation_type = create_filter("Installation Type", "type_filter", options["installation_type"])
+        division = create_filter("Division", "division_filter", options["division_name"])
+        vendor_type = create_filter("Vendor Type", "vendor_type_filter", options["vendor_type"])
+        vendor_manager = create_filter("Vendor Manager", "vendor_manager_filter", options["vendor_manager"])
         st.markdown("**Installation Date**")
-        with st.container(key="flt_from"):
-            start_date = st.date_input(
-                "From",
-                min_value=min_date, max_value=max_date, key="from_date_filter"
-            )
-        with st.container(key="flt_to"):
-            end_date = st.date_input(
-                "To",
-                min_value=min_date, max_value=max_date, key="to_date_filter"
-            )
+        start_date = st.date_input(
+            "From", value=st.session_state["from_date_filter"],
+            min_value=min_date, max_value=max_date, key="from_date_filter"
+        )
+        end_date = st.date_input(
+            "To", value=st.session_state["to_date_filter"],
+            min_value=min_date, max_value=max_date, key="to_date_filter"
+        )
         if start_date > end_date:
             st.warning("From date is later than To date; dates have been reversed.")
             start_date, end_date = end_date, start_date
@@ -716,7 +639,7 @@ with st.sidebar:
         """,
         unsafe_allow_html=True
     )
-    st.caption("Ask questions about MI, NMI, divisions, vendors and field-worker productivity. Drag the right edge of this panel to resize it.")
+    st.caption("Ask questions about MI, NMI, divisions, vendors and field-worker productivity.")
 
     if not gemini_ready:
         st.warning("Gemini API key not detected. Configure GEMINI_API_KEY to chat with Oreo.")
@@ -782,97 +705,6 @@ with st.sidebar:
             except Exception as exc:
                 st.error(f"Oreo couldn't answer this question: {exc}")
                 st.caption("Check your internet connection, Gemini API quota and data paths.")
-
-
-# ==========================================================
-# 12b. DRAGGABLE / HORIZONTALLY RESIZABLE OREO SIDEBAR
-# ==========================================================
-# st.html() does not run <script>, so a zero-height component iframe injects the
-# resize script into the parent Streamlit page (same origin). The script lives in
-# the parent document, so it survives Streamlit reruns.
-
-components.html(
-    """
-    <script>
-    (function () {
-        var P = window.parent;
-        var D = P.document;
-        if (D.getElementById("oreo-resize-script")) { return; }
-
-        var code = `
-        (function () {
-            var MIN = 260, MAX = 900;
-            var width = parseInt(sessionStorage.getItem("oreoSidebarWidth") || "0", 10) || null;
-            var dragging = false;
-
-            function sidebar() {
-                return document.querySelector('section[data-testid="stSidebar"]');
-            }
-
-            function apply() {
-                var el = sidebar();
-                if (!el) { return; }
-                var expanded = el.getAttribute("aria-expanded") !== "false";
-                ["width", "min-width", "max-width"].forEach(function (p) {
-                    if (expanded && width) {
-                        el.style.setProperty(p, width + "px", "important");
-                    } else {
-                        el.style.removeProperty(p);
-                    }
-                });
-                if (!el.querySelector(".oreo-resize-handle")) {
-                    var h = document.createElement("div");
-                    h.className = "oreo-resize-handle";
-                    h.title = "Drag to resize Oreo";
-                    h.addEventListener("mousedown", function (e) {
-                        e.preventDefault();
-                        dragging = true;
-                        document.body.classList.add("oreo-resizing");
-                    });
-                    h.addEventListener("touchstart", function () {
-                        dragging = true;
-                        document.body.classList.add("oreo-resizing");
-                    }, { passive: true });
-                    el.appendChild(h);
-                }
-            }
-
-            function move(x) {
-                var el = sidebar();
-                if (!dragging || !el) { return; }
-                var left = el.getBoundingClientRect().left;
-                width = Math.min(MAX, Math.max(MIN, Math.round(x - left)));
-                apply();
-            }
-
-            function stop() {
-                if (!dragging) { return; }
-                dragging = false;
-                document.body.classList.remove("oreo-resizing");
-                if (width) { sessionStorage.setItem("oreoSidebarWidth", String(width)); }
-            }
-
-            document.addEventListener("mousemove", function (e) { move(e.clientX); });
-            document.addEventListener("mouseup", stop);
-            document.addEventListener("touchmove", function (e) {
-                if (dragging && e.touches.length) { move(e.touches[0].clientX); }
-            }, { passive: true });
-            document.addEventListener("touchend", stop);
-
-            apply();
-            setInterval(apply, 400);
-        })();
-        `;
-
-        var s = D.createElement("script");
-        s.id = "oreo-resize-script";
-        s.textContent = code;
-        D.head.appendChild(s);
-    })();
-    </script>
-    """,
-    height=0
-)
 
 
 # ==========================================================
