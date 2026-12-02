@@ -543,6 +543,18 @@ section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] { min-width: 0;
         padding-right: 0.45rem !important;
     }
 }
+\n
+/* Pin the dashboard filter control to the left and keep its width compact. */
+div[data-testid="stPopover"] {
+    width: 100% !important;
+    max-width: 340px !important;
+    margin-left: 0 !important;
+}
+div[data-testid="stPopover"] > button {
+    width: 100% !important;
+    min-width: 230px !important;
+    max-width: 340px !important;
+}
 \n</style>
 """)
 
@@ -665,37 +677,40 @@ division_data = results["division"]
 # 11. COMPACT ONE-SCREEN DASHBOARD
 # ==========================================================
 
-# Render the title with Streamlit's native HTML renderer so it remains visible
-# across Streamlit versions and does not get swallowed by Markdown sanitisation.
-st.html("""
-<div style="
-    display:flex;
-    align-items:center;
-    width:fit-content;
-    max-width:100%;
-    box-sizing:border-box;
-    background:linear-gradient(135deg,#d9f99d 0%,#bbf7d0 100%);
-    color:#12351f;
-    padding:7px 15px;
-    border-radius:11px;
-    font-size:clamp(18px,2vw,23px);
-    font-weight:850;
-    letter-spacing:.2px;
-    line-height:1.2;
-    margin:2px 0 5px 0;
-    box-shadow:0 4px 14px rgba(134,239,172,.14);
-">
-    AI Analytics Platform
-</div>
-<div style="font-size:11px;color:#94a3b8;margin:0 0 5px 1px;">
-    Latest installation performance overview
-</div>
-""")
+# Visible page heading. Use Streamlit Markdown HTML (not st.html) for
+# consistent rendering in hosted Streamlit deployments.
+st.markdown(
+    """
+    <div style="
+        display:block !important;
+        width:fit-content !important;
+        max-width:100% !important;
+        box-sizing:border-box !important;
+        background:#d9f99d !important;
+        color:#12351f !important;
+        padding:9px 18px !important;
+        margin:2px 0 6px 0 !important;
+        border:1px solid #bbf7d0 !important;
+        border-radius:11px !important;
+        font-size:24px !important;
+        font-weight:850 !important;
+        line-height:1.25 !important;
+        visibility:visible !important;
+        opacity:1 !important;
+    ">
+        AI Analytics Platform
+    </div>
+    <div style="font-size:11px;color:#94a3b8;margin:0 0 8px 1px;">
+        Latest installation performance overview
+    </div>
+    """,
+    unsafe_allow_html=True
+)
 
 total_divisions = division_data["division_name"].nunique() if not division_data.empty else 0
 
 # Keep the filter popover near the left edge so its panel stays inside the viewport.
-_filter_col, _filter_space = st.columns([0.95, 3.05], gap="small")
+_filter_col, _filter_space = st.columns([0.90, 3.10], gap="small")
 with _filter_col:
     with st.popover("⚙ Dashboard Filters", use_container_width=True):
         st.markdown("### Dashboard Filters")
