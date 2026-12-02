@@ -544,29 +544,44 @@ section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] { min-width: 0;
     }
 }
 \n
-/* Pin the dashboard filter control to the left and keep its width compact. */
-div[data-testid="stPopover"] {
-    width: 100% !important;
-    max-width: 340px !important;
-    margin-left: 0 !important;
-}
-div[data-testid="stPopover"] > button {
-    width: 100% !important;
-    min-width: 230px !important;
-    max-width: 340px !important;
-}
 \n
-/* Right-align the dashboard filter popover in the heading row. */
-div[data-testid="stPopover"] {
+\n
+/* Reliable native title treatment and right-side filter alignment. */
+.st-key-platform_title {
+    background: linear-gradient(135deg,#d9f99d 0%,#bbf7d0 100%) !important;
+    border: 1px solid #bbf7d0 !important;
+    border-radius: 12px !important;
+    padding: 7px 16px 5px !important;
+    width: fit-content !important;
+    max-width: 100% !important;
+    margin: 2px 0 8px 0 !important;
+}
+.st-key-platform_title h3 {
+    color: #12351f !important;
+    font-size: clamp(18px,2vw,24px) !important;
+    font-weight: 850 !important;
+    line-height: 1.2 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+.st-key-platform_title [data-testid="stCaptionContainer"] {
+    color: #355b3e !important;
+    margin-top: 2px !important;
+}
+.st-key-dashboard_filter_slot {
+    display: flex !important;
+    justify-content: flex-end !important;
+    width: 100% !important;
+}
+.st-key-dashboard_filter_slot div[data-testid="stPopover"] {
     width: 100% !important;
     max-width: 340px !important;
     margin-left: auto !important;
-    margin-right: 0 !important;
 }
-div[data-testid="stPopover"] > button {
+.st-key-dashboard_filter_slot div[data-testid="stPopover"] > button {
     width: 100% !important;
-    min-width: 210px !important;
-    max-width: 340px !important;
+    min-height: 42px !important;
+    white-space: nowrap !important;
 }
 \n</style>
 """)
@@ -692,46 +707,18 @@ division_data = results["division"]
 
 total_divisions = division_data["division_name"].nunique() if not division_data.empty else 0
 
-# Put the title in the wide left area and Dashboard Filters at the far right.
-# Both controls share one row so the title uses the space previously occupied
-# by the filter button.
-_heading_col, _filter_col = st.columns([3.25, 1.15], gap="medium")
+# Header row: native Streamlit title on the left, filters on the right.
+# Native widgets are used here so they remain visible on Streamlit Community Cloud.
+_heading_col, _filter_col = st.columns([3.2, 1.2], gap="medium")
 
 with _heading_col:
-    st.markdown(
-        """
-        <div style="
-            display:inline-block !important;
-            width:fit-content !important;
-            max-width:100% !important;
-            box-sizing:border-box !important;
-            background:linear-gradient(135deg,#d9f99d 0%,#bbf7d0 100%) !important;
-            color:#12351f !important;
-            padding:9px 18px !important;
-            margin:2px 0 6px 0 !important;
-            border:1px solid #bbf7d0 !important;
-            border-radius:11px !important;
-            font-size:24px !important;
-            font-weight:850 !important;
-            line-height:1.25 !important;
-            visibility:visible !important;
-            opacity:1 !important;
-        ">
-            AI Analytics Platform
-        </div>
-        <div style="font-size:11px;color:#94a3b8;margin:0 0 8px 1px;">
-            Latest installation performance overview
-        </div>
-        """,
-        unsafe_allow_html=True
-    )
+    with st.container(key="platform_title"):
+        st.markdown("### AI Analytics Platform")
+        st.caption("Latest installation performance overview")
 
 with _filter_col:
-    with st.container():
-        st.markdown(
-            "<div style='height:5px'></div>",
-            unsafe_allow_html=True
-        )
+    with st.container(key="dashboard_filter_slot"):
+        st.markdown("<div style='height:8px'></div>", unsafe_allow_html=True)
         with st.popover("⚙ Dashboard Filters", use_container_width=True):
             st.markdown("### Dashboard Filters")
             with st.container(key="filter_utility_card"):
