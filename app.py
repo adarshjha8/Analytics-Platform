@@ -19,8 +19,6 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-# Toggle between the normal dashboard and an expanded full-width view.
-st.session_state.setdefault("oreo_expanded_view", False)
 
 
 # ==========================================================
@@ -328,31 +326,21 @@ div[data-testid="stPopover"] > button:hover {
     transform: translateY(-2px) !important;
 }
 
+
+/* Manual sidebar resizing: drag the sidebar's right edge.
+   Keep Streamlit's native sidebar controls and resize behavior enabled. */
+section[data-testid="stSidebar"] {
+    min-width: 260px !important;
+    max-width: 620px !important;
+    resize: horizontal !important;
+    overflow: auto !important;
+}
+section[data-testid="stSidebar"]:hover {
+    border-right-color: rgba(251, 146, 60, 0.72) !important;
+}
+
 </style>
 """)
-
-# When expanded, temporarily hide the Oreo sidebar and let the dashboard
-# occupy the full available browser width. An Exit button remains on the page.
-if st.session_state.get("oreo_expanded_view", False):
-    html("""
-    <style>
-      section[data-testid="stSidebar"] {
-          display: none !important;
-      }
-      [data-testid="stMain"],
-      [data-testid="stAppViewContainer"] > .main {
-          margin-left: 0 !important;
-          width: 100% !important;
-          max-width: 100% !important;
-      }
-      [data-testid="stMain"] .block-container {
-          max-width: 100% !important;
-          padding-left: 1.4rem !important;
-          padding-right: 1.4rem !important;
-      }
-    </style>
-    """)
-
 
 
 # ==========================================================
@@ -472,13 +460,6 @@ division_data = results["division"]
 # ==========================================================
 # 11. COMPACT ONE-SCREEN DASHBOARD
 # ==========================================================
-
-if st.session_state.get("oreo_expanded_view", False):
-    _exit_col, _empty_col = st.columns([1.4, 8])
-    with _exit_col:
-        if st.button("↙ Exit expanded view", key="oreo_exit_expanded", use_container_width=True):
-            st.session_state["oreo_expanded_view"] = False
-            st.rerun()
 
 st.markdown(
     """
@@ -675,10 +656,6 @@ except Exception as import_error:
     st.sidebar.error(f"Oreo could not be loaded: {import_error}")
 
 with st.sidebar:
-    if st.button("⛶ Expand dashboard", key="oreo_expand_dashboard", use_container_width=True):
-        st.session_state["oreo_expanded_view"] = True
-        st.rerun()
-
     st.markdown(
         """
         <div style="display:flex;align-items:center;gap:12px;padding:8px 2px 14px 2px;">
