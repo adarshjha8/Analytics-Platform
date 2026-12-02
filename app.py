@@ -49,8 +49,8 @@ header[data-testid="stHeader"] {
     background: #0b1020;
 }
 
-/* Streamlit collapsed-sidebar toggle: replace the chevron with an Oreo tab.
-   The original button is preserved, so clicking Oreo still opens the sidebar. */
+/* LEFT SIDE: collapsed sidebar toggle branded as Oreo.
+   Native Streamlit button behavior is retained. */
 button[data-testid="collapsedControl"],
 button[aria-label="Open sidebar"],
 [data-testid="stSidebarCollapsedControl"] button,
@@ -205,18 +205,24 @@ section[data-testid="stMain"] > div { max-width: 100% !important; }
 }
 
 
-/* Keep the Dashboard Filters control visible and prominent. */
-[data-testid="stPopover"] > button,
-[data-testid="stPopover"] button,
-div[data-testid="stPopover"] button {
+
+
+/* RIGHT SIDE: collapsed Filters control, aligned to the dashboard's right edge. */
+div[data-testid="stPopover"] > button {
+    width: 100% !important;
+    min-width: 112px !important;
+    min-height: 40px !important;
     background: linear-gradient(135deg, #4f46e5, #2563eb) !important;
     color: #ffffff !important;
     border: 1px solid #6475ff !important;
     border-radius: 10px !important;
-    font-weight: 700 !important;
-    min-height: 40px !important;
-    opacity: 1 !important;
+    font-weight: 750 !important;
     visibility: visible !important;
+    opacity: 1 !important;
+}
+div[data-testid="stPopover"] {
+    display: flex !important;
+    justify-content: flex-end !important;
 }
 
 </style>
@@ -293,11 +299,11 @@ def create_filter(label, key, values):
     selected = st.selectbox(label, options=["All"] + clean_values, key=key)
     return None if selected == "All" else selected
 
-control_left, control_mid = st.columns([6.5, 1.7], vertical_alignment="center")
+control_left, control_mid = st.columns([8.5, 1.5], vertical_alignment="center")
 with control_left:
     st.caption("Installation intelligence • MI + NMI performance")
 with control_mid:
-    with st.popover("⚙ Dashboard Filters", use_container_width=True):
+    with st.popover("⚙ Filters", use_container_width=True):
         st.markdown("### Dashboard Filters")
         utility = create_filter("Utility", "utility_filter", options["utility"])
         installation_type = create_filter("Installation Type", "type_filter", options["installation_type"])
