@@ -490,80 +490,6 @@ div[data-testid="stPopoverBody"] .st-key-filter_vendor_manager_card label {
     font-weight: 650 !important;
 }
 
-
-/* MULTI-COLOUR TABLE HEADERS — distinct colour for each column */
-[data-testid="stMain"] [data-testid="stDataFrame"] thead th,
-[data-testid="stMain"] [data-testid="stTable"] thead th {
-    color: #ffffff !important;
-    font-weight: 750 !important;
-    border-color: rgba(255,255,255,.20) !important;
-    background: linear-gradient(135deg, #334155, #1e293b) !important;
-}
-/* Streamlit dataframe headers are rendered with BaseWeb grid cells */
-[data-testid="stMain"] [data-testid="stDataFrame"] [role="columnheader"] {
-    color: #ffffff !important;
-    font-weight: 750 !important;
-    border-right: 1px solid rgba(255,255,255,.18) !important;
-    border-bottom: 1px solid rgba(255,255,255,.22) !important;
-}
-[data-testid="stMain"] [data-testid="stDataFrame"] [role="columnheader"]:nth-child(1) {
-    background: linear-gradient(135deg, #2563eb, #1d4ed8) !important;
-}
-[data-testid="stMain"] [data-testid="stDataFrame"] [role="columnheader"]:nth-child(2) {
-    background: linear-gradient(135deg, #0f766e, #115e59) !important;
-}
-[data-testid="stMain"] [data-testid="stDataFrame"] [role="columnheader"]:nth-child(3) {
-    background: linear-gradient(135deg, #7c3aed, #5b21b6) !important;
-}
-[data-testid="stMain"] [data-testid="stDataFrame"] [role="columnheader"]:nth-child(4) {
-    background: linear-gradient(135deg, #c2410c, #9a3412) !important;
-}
-[data-testid="stMain"] [data-testid="stDataFrame"] [role="columnheader"]:nth-child(5) {
-    background: linear-gradient(135deg, #be185d, #9d174d) !important;
-}
-[data-testid="stMain"] [data-testid="stDataFrame"] [role="columnheader"]:nth-child(6) {
-    background: linear-gradient(135deg, #4d7c0f, #3f6212) !important;
-}
-[data-testid="stMain"] [data-testid="stDataFrame"] [role="columnheader"]:nth-child(n+7) {
-    background: linear-gradient(135deg, #475569, #334155) !important;
-}
-
-
-/* OREO SIDEBAR RESIZE CORNER — reveal a grip and resize cursor on hover.
-   Use Streamlit's native sidebar resizing where supported; no CSS resize/overflow
-   is forced on the sidebar, so collapsing it will still reflow the dashboard. */
-section[data-testid="stSidebar"] {
-    position: relative !important;
-}
-section[data-testid="stSidebar"]::after {
-    content: "↔";
-    position: absolute;
-    right: -5px;
-    bottom: 16px;
-    transform: none;
-    width: 15px;
-    height: 58px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: rgba(255, 237, 213, 0.0);
-    background: rgba(251, 146, 60, 0.0);
-    border-radius: 0 9px 9px 0;
-    font-size: 19px;
-    font-weight: 900;
-    pointer-events: none;
-    transition: color 150ms ease, background 150ms ease, box-shadow 150ms ease;
-}
-section[data-testid="stSidebar"]:hover::after {
-    color: rgba(255, 237, 213, 0.95);
-    background: rgba(251, 146, 60, 0.28);
-    box-shadow: 0 0 13px rgba(249, 115, 22, 0.28);
-}
-/* Make the native sidebar edge feel like a resize target when hovered. */
-section[data-testid="stSidebar"]:hover {
-    border-right: 2px solid rgba(251, 146, 60, 0.58) !important;
-}
-
 </style>
 """)
 
@@ -840,25 +766,8 @@ with left_table:
             division_table.columns = ["Utility", "Division", "MI", "NMI", "Total", "Manpower"]
             for col in ["MI", "NMI", "Total", "Manpower"]:
                 division_table[col] = division_table[col].fillna(0).astype(int)
-            division_header_styles = [
-                {"selector": "th.col_heading", "props": [
-                    ("color", "#ffffff"),
-                    ("font-weight", "800"),
-                    ("border", "1px solid rgba(255,255,255,0.22)"),
-                    ("padding", "9px 8px"),
-                ]},
-                {"selector": "th.col_heading.level0.col0", "props": [("background", "#2563eb")]},
-                {"selector": "th.col_heading.level0.col1", "props": [("background", "#0f766e")]},
-                {"selector": "th.col_heading.level0.col2", "props": [("background", "#7c3aed")]},
-                {"selector": "th.col_heading.level0.col3", "props": [("background", "#c2410c")]},
-                {"selector": "th.col_heading.level0.col4", "props": [("background", "#be185d")]},
-                {"selector": "th.col_heading.level0.col5", "props": [("background", "#4d7c0f")]},
-            ]
-            division_styled = division_table.style.set_table_styles(
-                division_header_styles, overwrite=False
-            )
             st.dataframe(
-                division_styled, hide_index=True, use_container_width=True,
+                division_table, hide_index=True, use_container_width=True,
                 height=205
             )
         else:
@@ -874,23 +783,8 @@ with right_table:
             ).copy()
             for col in ["MI", "NMI", "MI + NMI"]:
                 productivity_table[col] = productivity_table[col].fillna(0).astype(int)
-            productivity_header_styles = [
-                {"selector": "th.col_heading", "props": [
-                    ("color", "#ffffff"),
-                    ("font-weight", "800"),
-                    ("border", "1px solid rgba(255,255,255,0.22)"),
-                    ("padding", "9px 8px"),
-                ]},
-                {"selector": "th.col_heading.level0.col0", "props": [("background", "#2563eb")]},
-                {"selector": "th.col_heading.level0.col1", "props": [("background", "#0f766e")]},
-                {"selector": "th.col_heading.level0.col2", "props": [("background", "#7c3aed")]},
-                {"selector": "th.col_heading.level0.col3", "props": [("background", "#c2410c")]},
-            ]
-            productivity_styled = productivity_table.style.set_table_styles(
-                productivity_header_styles, overwrite=False
-            )
             st.dataframe(
-                productivity_styled, hide_index=True, use_container_width=True,
+                productivity_table, hide_index=True, use_container_width=True,
                 height=205,
                 column_config={
                     "Field Worker ID": st.column_config.TextColumn("Field Worker ID"),
