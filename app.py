@@ -49,40 +49,46 @@ header[data-testid="stHeader"] {
     background: #0b1020;
 }
 
-/* LEFT EDGE: relabel Streamlit's native collapsed sidebar button as Oreo.
-   The native button is retained and remains clickable. */
+/* LEFT EDGE: display OREO instead of the collapsed-sidebar chevrons.
+   The native Streamlit control remains clickable. */
+[data-testid="stSidebarCollapsedControl"],
+[data-testid="collapsedControl"],
 button[data-testid="stSidebarCollapsedControl"],
 button[data-testid="collapsedControl"],
-button[aria-label="Open sidebar"],
-[data-testid="stSidebarCollapsedControl"] button,
-[data-testid="collapsedControl"] button {
+[data-testid="stHeader"] button[aria-label*="sidebar" i],
+[data-testid="stHeader"] button[title*="sidebar" i] {
     width: 88px !important;
     min-width: 88px !important;
-    height: 42px !important;
+    height: 40px !important;
     padding: 0 !important;
     border-radius: 0 0 14px 0 !important;
-    background: linear-gradient(135deg, #4f46e5, #2563eb) !important;
+    background: linear-gradient(135deg,#4f46e5,#2563eb) !important;
     border: 1px solid #6475ff !important;
     box-shadow: 0 3px 12px rgba(0,0,0,.25) !important;
     position: relative !important;
 }
+[data-testid="stSidebarCollapsedControl"] svg,
+[data-testid="collapsedControl"] svg,
 button[data-testid="stSidebarCollapsedControl"] svg,
 button[data-testid="collapsedControl"] svg,
-button[aria-label="Open sidebar"] svg,
-[data-testid="stSidebarCollapsedControl"] button svg,
-[data-testid="collapsedControl"] button svg {
+[data-testid="stHeader"] button[aria-label*="sidebar" i] svg,
+[data-testid="stHeader"] button[title*="sidebar" i] svg {
     display: none !important;
 }
+[data-testid="stSidebarCollapsedControl"]::after,
+[data-testid="collapsedControl"]::after,
 button[data-testid="stSidebarCollapsedControl"]::after,
 button[data-testid="collapsedControl"]::after,
-button[aria-label="Open sidebar"]::after,
-[data-testid="stSidebarCollapsedControl"] button::after,
-[data-testid="collapsedControl"] button::after {
-    content: "Oreo" !important;
+[data-testid="stHeader"] button[aria-label*="sidebar" i]::after,
+[data-testid="stHeader"] button[title*="sidebar" i]::after {
+    content: "🍪 Oreo" !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
     color: #fff !important;
-    font-size: 15px !important;
+    font-size: 14px !important;
     font-weight: 800 !important;
-    letter-spacing: .3px !important;
+    white-space: nowrap !important;
 }
 
 .block-container {
@@ -167,10 +173,10 @@ hr {
 
 /* Compact single-screen dashboard */
 .block-container {
-    padding-top: 0.25rem !important;
-    padding-bottom: 0.35rem !important;
-    padding-left: 1.1rem !important;
-    padding-right: 1.1rem !important;
+    padding-top: 0.15rem !important;
+    padding-bottom: 0.15rem !important;
+    padding-left: 1.35rem !important;
+    padding-right: 1.35rem !important;
 }
 [data-testid="stMetric"] {
     padding: 8px 11px !important;
@@ -180,7 +186,7 @@ hr {
 [data-testid="stMetricValue"] { font-size: 1.45rem !important; }
 div[data-testid="stVerticalBlockBorderWrapper"] { padding: 7px !important; }
 [data-testid="stDataFrame"] { font-size: 0.78rem !important; }
-.stPlotlyChart { margin-bottom: -12px; }
+.stPlotlyChart { margin-bottom: -18px; }
 section[data-testid="stMain"] > div { max-width: 100% !important; }
 
 
@@ -348,10 +354,36 @@ division_data = results["division"]
 # ==========================================================
 
 st.markdown(
-    "<div style='font-size:21px;font-weight:800;color:#f8fafc;line-height:1.15'>"
-    "Installation Dashboard</div>"
-    "<div style='font-size:12px;color:#94a3b8;margin-bottom:5px'>"
-    "Latest MI + NMI performance overview</div>",
+    """
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;
+                margin:0 0 7px 0;padding:2px 0 7px 0;border-bottom:1px solid #263653;">
+      <div style="display:flex;align-items:center;gap:11px;">
+        <div style="width:38px;height:38px;min-width:38px;border-radius:11px;
+                    display:flex;align-items:center;justify-content:center;
+                    background:linear-gradient(135deg,#4f46e5,#2563eb);
+                    box-shadow:0 4px 14px #2563eb44;font-size:21px;">⚡</div>
+        <div>
+          <div style="font-size:23px;font-weight:850;line-height:1.12;color:#f8fafc;">
+            AI Analytics Platform
+          </div>
+          <div style="font-size:11px;color:#94a3b8;margin-top:3px;">
+            MI + NMI Installation Intelligence
+          </div>
+        </div>
+      </div>
+      <div style="padding:6px 11px;border:1px solid #30466b;border-radius:9px;
+                  background:#141d33;color:#a5b4fc;font-size:11px;font-weight:650;
+                  white-space:nowrap;">
+        LIVE ANALYTICS WORKSPACE
+      </div>
+    </div>
+    <div style="font-size:17px;font-weight:750;color:#f8fafc;line-height:1.15;margin:5px 0 4px 0;">
+      Installation Dashboard
+    </div>
+    <div style="font-size:11px;color:#94a3b8;margin-bottom:2px;">
+      Latest installation performance overview
+    </div>
+    """,
     unsafe_allow_html=True
 )
 
@@ -410,7 +442,7 @@ c3.metric("🟠 NMI Records", f"{int(kpis['nmi_records']):,}")
 c4.metric("🏢 Divisions", f"{total_divisions:,}")
 
 # Latest date summary and monthly trend share one row.
-left_top, right_top = st.columns([1.05, 2.0], gap="small")
+left_top, right_top = st.columns([0.92, 2.08], gap="small")
 with left_top:
     with st.container(border=True):
         latest_date_kpis = results["latest_date_kpis"]
@@ -443,7 +475,7 @@ with right_top:
             )
             fig_monthly.update_layout(
                 template="plotly_dark", paper_bgcolor="rgba(0,0,0,0)",
-                plot_bgcolor="rgba(0,0,0,0)", height=225,
+                plot_bgcolor="rgba(0,0,0,0)", height=195,
                 margin=dict(l=5, r=5, t=5, b=5),
                 xaxis_title="", yaxis_title="Records", legend_title_text=""
             )
@@ -453,7 +485,7 @@ with right_top:
             st.info("No monthly data available.")
 
 # Both operational tables are shown side-by-side.
-left_table, right_table = st.columns([1.15, 1.0], gap="small")
+left_table, right_table = st.columns([1.08, 1.0], gap="small")
 with left_table:
     with st.container(border=True):
         st.markdown("**Utility-wise Division Performance**")
@@ -467,7 +499,7 @@ with left_table:
                 division_table[col] = division_table[col].fillna(0).astype(int)
             st.dataframe(
                 division_table, hide_index=True, use_container_width=True,
-                height=245
+                height=205
             )
         else:
             st.info("Division performance data is unavailable.")
@@ -484,7 +516,7 @@ with right_table:
                 productivity_table[col] = productivity_table[col].fillna(0).astype(int)
             st.dataframe(
                 productivity_table, hide_index=True, use_container_width=True,
-                height=245,
+                height=205,
                 column_config={
                     "Field Worker ID": st.column_config.TextColumn("Field Worker ID"),
                     "MI": st.column_config.NumberColumn("MI", format="%d"),
