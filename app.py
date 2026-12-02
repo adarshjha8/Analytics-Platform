@@ -19,6 +19,9 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
+# Toggle between the normal dashboard and an expanded full-width view.
+st.session_state.setdefault("oreo_expanded_view", False)
+
 
 # ==========================================================
 # 2. HTML RENDERING - IMPORTANT FIX
@@ -307,26 +310,49 @@ div[data-testid="stPopover"] > button {
 }
 
 
-/* Dashboard Filters: pink gradient with a soft floating shadow */
+/* Dashboard Filters: light-grey gradient with a soft floating shadow */
 div[data-testid="stPopover"] > button {
-    background: linear-gradient(135deg, #fbcfe8 0%, #f472b6 55%, #db2777 100%) !important;
-    color: #4a1230 !important;
-    border: 1px solid #f9a8d4 !important;
+    background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 58%, #cbd5e1 100%) !important;
+    color: #1e293b !important;
+    border: 1px solid #cbd5e1 !important;
     border-radius: 11px !important;
-    box-shadow: 0 5px 16px rgba(236, 72, 153, 0.28),
-                0 2px 5px rgba(0, 0, 0, 0.16) !important;
+    box-shadow: 0 5px 16px rgba(148, 163, 184, 0.25),
+                0 2px 5px rgba(0, 0, 0, 0.20) !important;
     font-weight: 750 !important;
     transition: transform 160ms ease, box-shadow 160ms ease !important;
 }
 div[data-testid="stPopover"] > button:hover {
-    background: linear-gradient(135deg, #fce7f3 0%, #f9a8d4 55%, #ec4899 100%) !important;
-    box-shadow: 0 8px 22px rgba(236, 72, 153, 0.36),
-                0 3px 7px rgba(0, 0, 0, 0.18) !important;
+    background: linear-gradient(135deg, #ffffff 0%, #e2e8f0 58%, #cbd5e1 100%) !important;
+    box-shadow: 0 8px 22px rgba(148, 163, 184, 0.34),
+                0 3px 7px rgba(0, 0, 0, 0.22) !important;
     transform: translateY(-2px) !important;
 }
 
 </style>
 """)
+
+# When expanded, temporarily hide the Oreo sidebar and let the dashboard
+# occupy the full available browser width. An Exit button remains on the page.
+if st.session_state.get("oreo_expanded_view", False):
+    html("""
+    <style>
+      section[data-testid="stSidebar"] {
+          display: none !important;
+      }
+      [data-testid="stMain"],
+      [data-testid="stAppViewContainer"] > .main {
+          margin-left: 0 !important;
+          width: 100% !important;
+          max-width: 100% !important;
+      }
+      [data-testid="stMain"] .block-container {
+          max-width: 100% !important;
+          padding-left: 1.4rem !important;
+          padding-right: 1.4rem !important;
+      }
+    </style>
+    """)
+
 
 
 # ==========================================================
@@ -446,6 +472,13 @@ division_data = results["division"]
 # ==========================================================
 # 11. COMPACT ONE-SCREEN DASHBOARD
 # ==========================================================
+
+if st.session_state.get("oreo_expanded_view", False):
+    _exit_col, _empty_col = st.columns([1.4, 8])
+    with _exit_col:
+        if st.button("↙ Exit expanded view", key="oreo_exit_expanded", use_container_width=True):
+            st.session_state["oreo_expanded_view"] = False
+            st.rerun()
 
 st.markdown(
     """
@@ -642,6 +675,10 @@ except Exception as import_error:
     st.sidebar.error(f"Oreo could not be loaded: {import_error}")
 
 with st.sidebar:
+    if st.button("⛶ Expand dashboard", key="oreo_expand_dashboard", use_container_width=True):
+        st.session_state["oreo_expanded_view"] = True
+        st.rerun()
+
     st.markdown(
         """
         <div style="display:flex;align-items:center;gap:12px;padding:8px 2px 14px 2px;">
