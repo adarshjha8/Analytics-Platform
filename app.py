@@ -263,8 +263,7 @@ FILTER_KEYS = [
     "utility_filter",
     "type_filter",
     "division_filter",
-    "vendor_type_filter",
-    "vendor_manager_filter"
+    "vendor_type_filter"
 ]
 
 
@@ -283,6 +282,14 @@ for key in FILTER_KEYS:
         st.session_state[key] = "All"
 
 
+# Vendor Manager supports searchable multi-selection.
+if "vendor_manager_multi" not in st.session_state:
+    st.session_state["vendor_manager_multi"] = []
+
+if "vendor_manager_select_all" not in st.session_state:
+    st.session_state["vendor_manager_select_all"] = False
+
+
 if "from_date_filter" not in st.session_state:
     st.session_state["from_date_filter"] = min_date
 
@@ -295,6 +302,20 @@ if "to_date_filter" not in st.session_state:
 # ==========================================================
 
 source = None
+
+
+def update_vendor_manager_select_all():
+    """Select or clear every Vendor Manager option."""
+    if st.session_state.get("vendor_manager_select_all", False):
+        st.session_state["vendor_manager_multi"] = sorted({
+            str(value).strip()
+            for value in options["vendor_manager"]
+            if value is not None and str(value).strip()
+        })
+    else:
+        st.session_state["vendor_manager_multi"] = []
+
+
 
 def create_filter(label, key, values):
     clean_values = sorted({
@@ -311,7 +332,7 @@ utility = None if st.session_state["utility_filter"] == "All" else st.session_st
 installation_type = None if st.session_state["type_filter"] == "All" else st.session_state["type_filter"]
 division = None if st.session_state["division_filter"] == "All" else st.session_state["division_filter"]
 vendor_type = None if st.session_state["vendor_type_filter"] == "All" else st.session_state["vendor_type_filter"]
-vendor_manager = None if st.session_state["vendor_manager_filter"] == "All" else st.session_state["vendor_manager_filter"]
+vendor_manager = st.session_state["vendor_manager_multi"] or None
 start_date = st.session_state["from_date_filter"]
 end_date = st.session_state["to_date_filter"]
 
@@ -398,7 +419,28 @@ with _filter_col:
         installation_type = create_filter("Installation Type", "type_filter", options["installation_type"])
         division = create_filter("Division", "division_filter", options["division_name"])
         vendor_type = create_filter("Vendor Type", "vendor_type_filter", options["vendor_type"])
-        vendor_manager = create_filter("Vendor Manager", "vendor_manager_filter", options["vendor_manager"])
+        st.markdown("**Vendor Manager**")
+        vendor_manager_options = sorted({
+            str(value).strip()
+            for value in options["vendor_manager"]
+            if value is not None and str(value).strip()
+        })
+
+        st.checkbox(
+            "Select all Vendor Managers",
+            key="vendor_manager_select_all",
+            on_change=update_vendor_manager_select_all
+        )
+
+        selected_vendor_managers = st.multiselect(
+            "Search and select Vendor Manager",
+            options=vendor_manager_options,
+            key="vendor_manager_multi",
+            placeholder="Type EDF to search, then select one or more",
+            help="Type in this field to search. Use the checkbox above to select all."
+        )
+        vendor_manager = selected_vendor_managers or None
+
         st.markdown("**Installation Date**")
         start_date = st.date_input(
             "From", value=st.session_state["from_date_filter"],
@@ -418,7 +460,7 @@ utility = None if st.session_state["utility_filter"] == "All" else st.session_st
 installation_type = None if st.session_state["type_filter"] == "All" else st.session_state["type_filter"]
 division = None if st.session_state["division_filter"] == "All" else st.session_state["division_filter"]
 vendor_type = None if st.session_state["vendor_type_filter"] == "All" else st.session_state["vendor_type_filter"]
-vendor_manager = None if st.session_state["vendor_manager_filter"] == "All" else st.session_state["vendor_manager_filter"]
+vendor_manager = st.session_state["vendor_manager_multi"] or None
 start_date = st.session_state["from_date_filter"]
 end_date = st.session_state["to_date_filter"]
 if start_date > end_date:
