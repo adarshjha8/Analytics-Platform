@@ -143,49 +143,20 @@ button[data-testid="collapsedControl"]::after,
     max-width: 100%;
 }
 
-/* Base KPI card styling: filled colors, rounded corners and soft shadows */
-.st-key-kpi_cards [data-testid="stMetric"] {
-    border-radius: 15px !important;
-    padding: 13px 15px !important;
-    min-height: 82px !important;
-    border: 1px solid rgba(255, 255, 255, 0.20) !important;
-    box-shadow:
-        0 7px 18px rgba(0, 0, 0, 0.24),
-        0 2px 5px rgba(0, 0, 0, 0.16),
-        inset 0 1px 0 rgba(255, 255, 255, 0.13) !important;
-    transition: transform 160ms ease, box-shadow 160ms ease !important;
-}
-.st-key-kpi_cards [data-testid="stMetric"]:hover {
-    transform: translateY(-3px) !important;
-    box-shadow:
-        0 12px 24px rgba(0, 0, 0, 0.30),
-        0 0 14px rgba(255, 255, 255, 0.08),
-        inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
-}
-
-/* Four distinct KPI card fills */
-.st-key-kpi_cards [data-testid="stHorizontalBlock"] > div:nth-child(1) [data-testid="stMetric"] {
-    background: linear-gradient(135deg, #7c3aed 0%, #4c1d95 100%) !important;
-}
-.st-key-kpi_cards [data-testid="stHorizontalBlock"] > div:nth-child(2) [data-testid="stMetric"] {
-    background: linear-gradient(135deg, #0284c7 0%, #075985 100%) !important;
-}
-.st-key-kpi_cards [data-testid="stHorizontalBlock"] > div:nth-child(3) [data-testid="stMetric"] {
-    background: linear-gradient(135deg, #ea580c 0%, #9a3412 100%) !important;
-}
-.st-key-kpi_cards [data-testid="stHorizontalBlock"] > div:nth-child(4) [data-testid="stMetric"] {
-    background: linear-gradient(135deg, #0f9f83 0%, #065f46 100%) !important;
+[data-testid="stMetric"] {
+    background: linear-gradient(135deg, #172747, #19233d);
+    border: 1px solid #30466b;
+    border-radius: 13px;
+    padding: 16px;
+    min-height: 105px;
 }
 
 [data-testid="stMetricLabel"] {
-    color: rgba(255, 255, 255, 0.88) !important;
-    font-weight: 600 !important;
+    color: #b8c7e2 !important;
 }
 
 [data-testid="stMetricValue"] {
-    color: #ffffff !important;
-    font-weight: 750 !important;
-    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.12);
+    color: white !important;
 }
 
 [data-testid="stMetricDelta"] {
@@ -253,9 +224,9 @@ hr {
     padding-left: 1.35rem !important;
     padding-right: 1.35rem !important;
 }
-.st-key-kpi_cards [data-testid="stMetric"] {
-    padding: 10px 13px !important;
-    min-height: 78px !important;
+[data-testid="stMetric"] {
+    padding: 8px 11px !important;
+    min-height: 76px !important;
 }
 [data-testid="stMetricLabel"] { font-size: 0.78rem !important; }
 [data-testid="stMetricValue"] { font-size: 1.45rem !important; }
@@ -510,12 +481,11 @@ filters = {
     "end_date": end_date
 }
 
-with st.container(key="kpi_cards"):
-    c1, c2, c3, c4 = st.columns(4, gap="medium")
-    c1.metric("⚡ Total Installations", f"{int(kpis['total_records']):,}")
-    c2.metric("📊 MI Records", f"{int(kpis['mi_records']):,}")
-    c3.metric("🟠 NMI Records", f"{int(kpis['nmi_records']):,}")
-    c4.metric("🏢 Divisions", f"{total_divisions:,}")
+c1, c2, c3, c4 = st.columns(4)
+c1.metric("⚡ Total Installations", f"{int(kpis['total_records']):,}")
+c2.metric("📊 MI Records", f"{int(kpis['mi_records']):,}")
+c3.metric("🟠 NMI Records", f"{int(kpis['nmi_records']):,}")
+c4.metric("🏢 Divisions", f"{total_divisions:,}")
 
 # Latest date summary and monthly trend share one row.
 left_top, right_top = st.columns([0.92, 2.08], gap="small")
