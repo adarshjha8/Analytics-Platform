@@ -492,14 +492,14 @@ div[data-testid="stPopoverBody"] .st-key-filter_vendor_manager_card label {
 }
 
 
-/* OREO SIDEBAR: make Streamlit's NATIVE resize handle easy to discover.
-   Hover the right edge of the OPEN sidebar, then drag left/right to resize.
-   Double-click the handle to restore Streamlit's default width. */
+/* OREO SIDEBAR: emphasize Streamlit's native full-height resize handle.
+   Open Oreo, hover the RIGHT EDGE, then drag left/right to widen the AI panel.
+   Streamlit persists the chosen width in the browser. Double-click resets it. */
 section[data-testid="stSidebar"] [data-testid="stSidebarResizeHandle"] {
-    width: 9px !important;
-    right: -6px !important;
+    width: 10px !important;
+    right: -5px !important;
     cursor: col-resize !important;
-    z-index: 1001 !important;
+    z-index: 1005 !important;
     background: transparent !important;
     transition: background 160ms ease, box-shadow 160ms ease !important;
 }
@@ -512,12 +512,12 @@ section[data-testid="stSidebar"] [data-testid="stSidebarResizeHandle"]::after {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 7px;
-    height: 48px;
+    width: 8px;
+    height: 64px;
     border-radius: 8px;
     color: transparent;
     background: transparent;
-    font-size: 17px;
+    font-size: 19px;
     font-weight: 900;
     line-height: 1;
     pointer-events: none;
@@ -525,14 +525,27 @@ section[data-testid="stSidebar"] [data-testid="stSidebarResizeHandle"]::after {
 }
 section[data-testid="stSidebar"] [data-testid="stSidebarResizeHandle"]:hover,
 section[data-testid="stSidebar"] [data-testid="stSidebarResizeHandle"]:active {
-    background: rgba(249, 115, 22, 0.18) !important;
-    box-shadow: 0 0 12px rgba(249, 115, 22, 0.22) !important;
+    background: rgba(249, 115, 22, 0.24) !important;
+    box-shadow: 0 0 16px rgba(249, 115, 22, 0.30) !important;
 }
 section[data-testid="stSidebar"] [data-testid="stSidebarResizeHandle"]:hover::after,
 section[data-testid="stSidebar"] [data-testid="stSidebarResizeHandle"]:active::after {
-    color: #ffedd5;
-    background: rgba(249, 115, 22, 0.86);
-    box-shadow: 0 0 12px rgba(249, 115, 22, 0.35);
+    color: #fff7ed;
+    background: rgba(249, 115, 22, 0.95);
+    box-shadow: 0 0 14px rgba(249, 115, 22, 0.42);
+}
+
+/* Long AI answers should wrap cleanly inside a wider Oreo sidebar. */
+section[data-testid="stSidebar"] [data-testid="stMarkdownContainer"],
+section[data-testid="stSidebar"] [data-testid="stText"],
+section[data-testid="stSidebar"] p,
+section[data-testid="stSidebar"] li {
+    overflow-wrap: anywhere !important;
+    word-break: normal !important;
+}
+section[data-testid="stSidebar"] [data-testid="stDataFrame"] {
+    width: 100% !important;
+    max-width: 100% !important;
 }
 
 </style>
@@ -878,6 +891,7 @@ with st.sidebar:
         unsafe_allow_html=True
     )
     st.caption("Ask questions about MI, NMI, divisions, vendors and field-worker productivity.")
+    st.caption("↔ Need more room for a long report? Drag the right edge of this sidebar to widen Oreo. Double-click the edge to reset its width.")
 
     if not gemini_ready:
         st.warning("Gemini API key not detected. Configure GEMINI_API_KEY to chat with Oreo.")
@@ -926,8 +940,9 @@ with st.sidebar:
         with st.spinner("Oreo is analysing your data..."):
             try:
                 response = ask_data_question(question, filters=current_ai_filters)
-                st.markdown("### Oreo's Answer")
-                st.markdown(response["answer"])
+                with st.container(border=True):
+                    st.markdown("### Oreo's Answer")
+                    st.markdown(response["answer"])
 
                 if not response["data"].empty:
                     st.markdown("### Query Results")
