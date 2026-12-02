@@ -108,9 +108,9 @@ button[data-testid="collapsedControl"],
     height: 40px !important;
     padding: 0 !important;
     border-radius: 0 0 14px 0 !important;
-    background: linear-gradient(135deg,#4f46e5,#2563eb) !important;
-    border: 1px solid #6475ff !important;
-    box-shadow: 0 3px 12px rgba(0,0,0,.25) !important;
+    background: linear-gradient(135deg, #ffedd5 0%, #fdba74 55%, #fb923c 100%) !important;
+    border: 1px solid #ffedd5 !important;
+    box-shadow: 0 5px 18px rgba(249,115,22,.34), 0 2px 5px rgba(0,0,0,.18) !important;
     position: relative !important;
 }
 [data-testid="stSidebarCollapsedControl"] svg,
@@ -304,6 +304,25 @@ div[data-testid="stPopover"] > button {
     font-weight: 750 !important;
     visibility: visible !important;
     opacity: 1 !important;
+}
+
+
+/* Dashboard Filters: pink gradient with a soft floating shadow */
+div[data-testid="stPopover"] > button {
+    background: linear-gradient(135deg, #fbcfe8 0%, #f472b6 55%, #db2777 100%) !important;
+    color: #4a1230 !important;
+    border: 1px solid #f9a8d4 !important;
+    border-radius: 11px !important;
+    box-shadow: 0 5px 16px rgba(236, 72, 153, 0.28),
+                0 2px 5px rgba(0, 0, 0, 0.16) !important;
+    font-weight: 750 !important;
+    transition: transform 160ms ease, box-shadow 160ms ease !important;
+}
+div[data-testid="stPopover"] > button:hover {
+    background: linear-gradient(135deg, #fce7f3 0%, #f9a8d4 55%, #ec4899 100%) !important;
+    box-shadow: 0 8px 22px rgba(236, 72, 153, 0.36),
+                0 3px 7px rgba(0, 0, 0, 0.18) !important;
+    transform: translateY(-2px) !important;
 }
 
 </style>
