@@ -138,6 +138,54 @@ button[data-testid="collapsedControl"]::after,
     white-space: nowrap !important;
 }
 
+/* Show an expand chevron at the RIGHT END of the Oreo bar only on hover.
+   Clicking the native Oreo bar opens the sidebar as usual. */
+[data-testid="stSidebarCollapsedControl"],
+[data-testid="collapsedControl"],
+button[data-testid="stSidebarCollapsedControl"],
+button[data-testid="collapsedControl"],
+[data-testid="stHeader"] button[aria-label*="sidebar" i],
+[data-testid="stHeader"] button[title*="sidebar" i] {
+    position: relative !important;
+    cursor: pointer !important;
+}
+[data-testid="stSidebarCollapsedControl"]::before,
+[data-testid="collapsedControl"]::before,
+button[data-testid="stSidebarCollapsedControl"]::before,
+button[data-testid="collapsedControl"]::before,
+[data-testid="stHeader"] button[aria-label*="sidebar" i]::before,
+[data-testid="stHeader"] button[title*="sidebar" i]::before {
+    content: "›" !important;
+    position: absolute !important;
+    right: 9px !important;
+    top: 50% !important;
+    transform: translateY(-50%) translateX(-3px) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 15px !important;
+    height: 22px !important;
+    border-radius: 6px !important;
+    color: #9a3412 !important;
+    background: rgba(255, 255, 255, 0.42) !important;
+    font-size: 23px !important;
+    line-height: 1 !important;
+    font-weight: 900 !important;
+    opacity: 0 !important;
+    transition: opacity 150ms ease, transform 150ms ease !important;
+    pointer-events: none !important;
+}
+[data-testid="stSidebarCollapsedControl"]:hover::before,
+[data-testid="collapsedControl"]:hover::before,
+button[data-testid="stSidebarCollapsedControl"]:hover::before,
+button[data-testid="collapsedControl"]:hover::before,
+[data-testid="stHeader"] button[aria-label*="sidebar" i]:hover::before,
+[data-testid="stHeader"] button[title*="sidebar" i]:hover::before {
+    opacity: 1 !important;
+    transform: translateY(-50%) translateX(0) !important;
+}
+
+
 .block-container {
     padding-top: 2rem;
     padding-bottom: 1rem;
