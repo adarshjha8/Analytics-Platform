@@ -250,20 +250,20 @@ hr {
 
 /* Compact single-screen dashboard */
 .block-container {
-    padding-top: 0.15rem !important;
-    padding-bottom: 0.15rem !important;
-    padding-left: 1.35rem !important;
-    padding-right: 1.35rem !important;
+    padding-top: 0.35rem !important;
+    padding-bottom: 0.35rem !important;
+    padding-left: clamp(0.55rem, 1.2vw, 1.1rem) !important;
+    padding-right: clamp(0.55rem, 1.2vw, 1.1rem) !important;
 }
 .st-key-kpi_cards [data-testid="stMetric"] {
-    padding: 10px 13px !important;
-    min-height: 78px !important;
+    padding: 7px 10px !important;
+    min-height: 66px !important;
 }
-[data-testid="stMetricLabel"] { font-size: 0.78rem !important; }
-[data-testid="stMetricValue"] { font-size: 1.45rem !important; }
-div[data-testid="stVerticalBlockBorderWrapper"] { padding: 7px !important; }
+[data-testid="stMetricLabel"] { font-size: 0.72rem !important; }
+[data-testid="stMetricValue"] { font-size: clamp(1.05rem, 1.35vw, 1.3rem) !important; }
+div[data-testid="stVerticalBlockBorderWrapper"] { padding: 6px !important; }
 [data-testid="stDataFrame"] { font-size: 0.78rem !important; }
-.stPlotlyChart { margin-bottom: -18px; }
+.stPlotlyChart { margin-bottom: -22px; }
 section[data-testid="stMain"] > div { max-width: 100% !important; }
 
 
@@ -508,9 +508,9 @@ section[data-testid="stSidebar"] [data-testid="stDataFrame"] {
 /* Prevent the filter popover from being cut off by the viewport. */
 div[data-testid="stPopover"] { position: relative !important; z-index: 1000 !important; }
 div[data-testid="stPopoverBody"] {
-    width: min(380px, 88vw) !important;
-    max-width: 88vw !important;
-    max-height: 76vh !important;
+    width: min(360px, calc(100vw - 24px)) !important;
+    max-width: calc(100vw - 24px) !important;
+    max-height: 70vh !important;
     overflow-y: auto !important;
     overflow-x: hidden !important;
 }
@@ -520,7 +520,30 @@ div[data-testid="stPopoverBody"] > div { min-width: 0 !important; }
 section[data-testid="stSidebar"] { min-width: 0; }
 section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] { min-width: 0; }
 
-</style>
+
+/* Responsive dashboard sizing when Oreo is expanded or viewport is narrow. */
+@media (max-width: 1100px) {
+    .st-key-kpi_cards [data-testid="stHorizontalBlock"] {
+        gap: 0.45rem !important;
+    }
+    .st-key-kpi_cards [data-testid="stMetric"] {
+        padding: 6px 7px !important;
+        min-height: 60px !important;
+    }
+    .st-key-kpi_cards [data-testid="stMetricLabel"] {
+        font-size: 0.66rem !important;
+    }
+    .st-key-kpi_cards [data-testid="stMetricValue"] {
+        font-size: 1rem !important;
+    }
+}
+@media (max-width: 760px) {
+    .block-container {
+        padding-left: 0.45rem !important;
+        padding-right: 0.45rem !important;
+    }
+}
+\n</style>
 """)
 
 
@@ -642,27 +665,37 @@ division_data = results["division"]
 # 11. COMPACT ONE-SCREEN DASHBOARD
 # ==========================================================
 
-st.markdown(
-    """
-    <div style="display:inline-flex;align-items:center;gap:10px;
-                background:linear-gradient(135deg,#d9f99d 0%,#bbf7d0 100%);
-                color:#12351f;padding:9px 18px;border-radius:12px;
-                font-size:23px;font-weight:850;letter-spacing:.2px;
-                line-height:1.2;margin:5px 0 7px 0;
-                box-shadow:0 5px 18px rgba(134,239,172,.16);">
-      AI Analytics Platform
-    </div>
-    <div style="font-size:11px;color:#94a3b8;margin-bottom:5px;">
-      Latest installation performance overview
-    </div>
-    """,
-    unsafe_allow_html=True
-)
+# Render the title with Streamlit's native HTML renderer so it remains visible
+# across Streamlit versions and does not get swallowed by Markdown sanitisation.
+st.html("""
+<div style="
+    display:flex;
+    align-items:center;
+    width:fit-content;
+    max-width:100%;
+    box-sizing:border-box;
+    background:linear-gradient(135deg,#d9f99d 0%,#bbf7d0 100%);
+    color:#12351f;
+    padding:7px 15px;
+    border-radius:11px;
+    font-size:clamp(18px,2vw,23px);
+    font-weight:850;
+    letter-spacing:.2px;
+    line-height:1.2;
+    margin:2px 0 5px 0;
+    box-shadow:0 4px 14px rgba(134,239,172,.14);
+">
+    AI Analytics Platform
+</div>
+<div style="font-size:11px;color:#94a3b8;margin:0 0 5px 1px;">
+    Latest installation performance overview
+</div>
+""")
 
 total_divisions = division_data["division_name"].nunique() if not division_data.empty else 0
 
 # Keep the filter popover near the left edge so its panel stays inside the viewport.
-_filter_col, _filter_space = st.columns([1, 3], gap="small")
+_filter_col, _filter_space = st.columns([0.95, 3.05], gap="small")
 with _filter_col:
     with st.popover("⚙ Dashboard Filters", use_container_width=True):
         st.markdown("### Dashboard Filters")
@@ -757,7 +790,7 @@ with right_top:
             )
             fig_monthly.update_layout(
                 template="plotly_dark", paper_bgcolor="rgba(0,0,0,0)",
-                plot_bgcolor="rgba(0,0,0,0)", height=195,
+                plot_bgcolor="rgba(0,0,0,0)", height=165,
                 margin=dict(l=5, r=5, t=5, b=5),
                 xaxis_title="", yaxis_title="Records", legend_title_text=""
             )
@@ -781,7 +814,7 @@ with left_table:
                 division_table[col] = division_table[col].fillna(0).astype(int)
             st.dataframe(
                 division_table, hide_index=True, use_container_width=True,
-                height=205
+                height=175
             )
         else:
             st.info("Division performance data is unavailable.")
@@ -798,7 +831,7 @@ with right_table:
                 productivity_table[col] = productivity_table[col].fillna(0).astype(int)
             st.dataframe(
                 productivity_table, hide_index=True, use_container_width=True,
-                height=205,
+                height=175,
                 column_config={
                     "Field Worker ID": st.column_config.TextColumn("Field Worker ID"),
                     "MI": st.column_config.NumberColumn("MI", format="%d"),
