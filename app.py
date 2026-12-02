@@ -16,7 +16,7 @@ st.set_page_config(
     page_title="Oreo | AI Analytics Platform",
     page_icon="🍪",
     layout="wide",
-    initial_sidebar_state="expanded"
+    initial_sidebar_state="collapsed"
 )
 
 
@@ -49,27 +49,32 @@ header[data-testid="stHeader"] {
     background: #0b1020;
 }
 
-/* Replace the collapsed sidebar chevrons with an Oreo label.
-   The native button remains clickable to open/close the sidebar. */
-/* Sidebar toggle: show the word Oreo instead of Streamlit's chevrons. */
-[data-testid="collapsedControl"] button,
+/* Streamlit collapsed-sidebar toggle: replace the chevron with an Oreo tab.
+   The original button is preserved, so clicking Oreo still opens the sidebar. */
+button[data-testid="collapsedControl"],
+button[aria-label="Open sidebar"],
 [data-testid="stSidebarCollapsedControl"] button,
-[data-testid="stSidebarCollapsedControl"] {
-    width: 82px !important;
-    min-width: 82px !important;
-    height: 38px !important;
+[data-testid="collapsedControl"] {
+    width: 88px !important;
+    min-width: 88px !important;
+    height: 40px !important;
+    padding: 0 !important;
     border-radius: 0 0 14px 0 !important;
     background: linear-gradient(135deg, #4f46e5, #2563eb) !important;
     border: 1px solid #6475ff !important;
     box-shadow: 0 3px 12px rgba(0,0,0,.25) !important;
     position: relative !important;
 }
-[data-testid="collapsedControl"] button svg,
-[data-testid="stSidebarCollapsedControl"] button svg {
+button[data-testid="collapsedControl"] svg,
+button[aria-label="Open sidebar"] svg,
+[data-testid="stSidebarCollapsedControl"] button svg,
+[data-testid="collapsedControl"] svg {
     display: none !important;
 }
-[data-testid="collapsedControl"] button::after,
-[data-testid="stSidebarCollapsedControl"] button::after {
+button[data-testid="collapsedControl"]::after,
+button[aria-label="Open sidebar"]::after,
+[data-testid="stSidebarCollapsedControl"] button::after,
+[data-testid="collapsedControl"]::after {
     content: "Oreo" !important;
     color: #ffffff !important;
     font-size: 15px !important;
@@ -199,6 +204,21 @@ section[data-testid="stMain"] > div { max-width: 100% !important; }
     font-size: 15px !important;
 }
 
+
+/* Keep the Dashboard Filters control visible and prominent. */
+[data-testid="stPopover"] > button,
+[data-testid="stPopover"] button,
+div[data-testid="stPopover"] button {
+    background: linear-gradient(135deg, #4f46e5, #2563eb) !important;
+    color: #ffffff !important;
+    border: 1px solid #6475ff !important;
+    border-radius: 10px !important;
+    font-weight: 700 !important;
+    min-height: 40px !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+
 </style>
 """)
 
@@ -259,7 +279,7 @@ if "to_date_filter" not in st.session_state:
 
 
 # ==========================================================
-# 7. TOP CONTROLS + FILTER POPOVER
+# 7. TOP CONTROLS + FILTER POPOVER (VISIBLE ON MAIN DASHBOARD)
 # ==========================================================
 
 source = None
@@ -273,11 +293,11 @@ def create_filter(label, key, values):
     selected = st.selectbox(label, options=["All"] + clean_values, key=key)
     return None if selected == "All" else selected
 
-control_left, control_mid = st.columns([7, 1.25], vertical_alignment="center")
+control_left, control_mid = st.columns([6.5, 1.7], vertical_alignment="center")
 with control_left:
     st.caption("Installation intelligence • MI + NMI performance")
 with control_mid:
-    with st.popover("⚙ Filters", use_container_width=True):
+    with st.popover("⚙ Dashboard Filters", use_container_width=True):
         st.markdown("### Dashboard Filters")
         utility = create_filter("Utility", "utility_filter", options["utility"])
         installation_type = create_filter("Installation Type", "type_filter", options["installation_type"])
